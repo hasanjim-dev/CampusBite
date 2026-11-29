@@ -410,7 +410,6 @@ export default function Profile() {
                 <CheckCircle2 size={15} />
               </div>
             </div>
-            </div>
 
             {!editing ? (
               <button
@@ -537,11 +536,6 @@ export default function Profile() {
                 </p>
               </div>
             )}
-
-            <div>
-              <label className="mb-2 block text-sm font-semibold text-gray-700">
-                Account ID
-              </label>
 
             <FormField
               label="Account ID"
