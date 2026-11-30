@@ -1,4 +1,4 @@
-const db = require("../config/db");
+﻿const db = require("../config/db");
 const { notifyUsers } = require("../services/notificationService");
 
 // Validate positive integer IDs
@@ -48,7 +48,14 @@ async function getAllEvents(req, res) {
          (SELECT COUNT(*) FROM event_shops es
           WHERE es.event_id = e.id) AS shop_count,
          (SELECT COUNT(*) FROM event_food_items efi
-          WHERE efi.event_id = e.id) AS food_item_count
+          WHERE efi.event_id = e.id) AS food_item_count,
+         (SELECT COUNT(*) FROM event_participants ep
+          JOIN event_participant_shops eps ON eps.participant_id = ep.id
+          WHERE ep.event_id = e.id AND ep.status = 'active' AND eps.is_active = 1) AS participant_shop_count,
+         (SELECT COUNT(*) FROM event_participant_food_items epfi
+          JOIN event_participant_shops eps ON eps.id = epfi.event_shop_id
+          JOIN event_participants ep ON ep.id = eps.participant_id
+          WHERE ep.event_id = e.id AND ep.status = 'active' AND eps.is_active = 1) AS participant_food_item_count
        FROM events e
        JOIN users u ON e.created_by = u.id
        ORDER BY
@@ -143,13 +150,48 @@ async function getEventById(req, res) {
       [Number(id)]
     );
 
+    const [participantShops] = await db.execute(
+      `SELECT
+         eps.id AS event_shop_id,
+         ep.user_id,
+         u.name AS participant_name,
+         eps.name,
+         eps.description,
+         eps.logo_url,
+         eps.location,
+         eps.contact_phone,
+         eps.contact_email,
+         eps.opening_hours,
+         eps.is_active
+       FROM event_participants ep
+       JOIN users u ON u.id = ep.user_id
+       JOIN event_participant_shops eps ON eps.participant_id = ep.id
+       WHERE ep.event_id = ? AND ep.status = 'active' AND eps.is_active = 1
+       ORDER BY eps.name ASC`,
+      [Number(id)]
+    );
+
+    for (const participantShop of participantShops) {
+      const [items] = await db.execute(
+        `SELECT id, event_shop_id, name, description, image_url, price,
+                discount_percent, final_price, is_available
+         FROM event_participant_food_items
+         WHERE event_shop_id = ?
+         ORDER BY name ASC`,
+        [participantShop.event_shop_id]
+      );
+
+      participantShop.food_items = items;
+    }
+
     return res.status(200).json({
       success: true,
       message: "Event details retrieved successfully.",
       data: {
         ...events[0],
         shops,
-        food_items: foodItems
+        food_items: foodItems,
+        participant_shops: participantShops
       }
     });
   } catch (error) {
