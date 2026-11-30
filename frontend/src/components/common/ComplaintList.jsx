@@ -1,23 +1,28 @@
-﻿
+
 import { useCallback, useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   AlertCircle,
   Calendar,
   Image as ImageIcon,
-  LoaderCircle,
   MessageSquare,
   RefreshCw,
   Store,
   Trash2,
   X,
-  MapPin,
   ShieldCheck,
   ChevronLeft,
   ChevronRight,
   Eye,
   Sparkles,
+  Pencil,
+  Reply,
+  Send,
+  MessageCircle,
+  Heart,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { useAuth } from '../../context/AuthContext'
 import api from '../../api/axios'
 
 const API_ORIGIN = (
@@ -46,9 +51,308 @@ function getAttachmentUrl(url) {
   return new URL(url, `${API_ORIGIN}/`).href
 }
 
-function ComplaintCard({ complaint, adminMode, onDelete }) {
+function ComplaintCommentItem({ comment, onRefresh, navigate }) {
+  const [replyText, setReplyText] = useState('')
+  const [showReply, setShowReply] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const [editText, setEditText] = useState(comment.body || '')
+  const [busy, setBusy] = useState(false)
+
+  async function handleReply(event) {
+    event.preventDefault()
+    if (!replyText.trim()) return
+
+    try {
+      setBusy(true)
+      await api.post(`/complaints/${comment.complaint_id}/comments`, {
+        body: replyText.trim(),
+        parent_comment_id: comment.id,
+      })
+      setReplyText('')
+      setShowReply(false)
+      await onRefresh()
+      toast.success('Reply added.')
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to add reply.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function handleEdit(event) {
+    event.preventDefault()
+    if (!editText.trim()) return
+
+    try {
+      setBusy(true)
+      await api.put(`/complaints/comments/${comment.id}`, {
+        body: editText.trim(),
+      })
+      setEditing(false)
+      await onRefresh()
+      toast.success('Comment updated.')
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to update comment.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function handleDelete() {
+    if (!window.confirm('Delete this comment?')) return
+
+    try {
+      setBusy(true)
+      await api.delete(`/complaints/comments/${comment.id}`)
+      await onRefresh()
+      toast.success('Comment deleted.')
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to delete comment.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="rounded-xl bg-gray-50 p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-bold text-gray-800">
+            {comment.user_name || 'User'}
+            {comment.is_edited ? (
+              <span className="ml-2 font-normal text-gray-400">(edited)</span>
+            ) : null}
+          </p>
+
+          <span className="text-[11px] text-gray-400">
+            {comment.created_at
+              ? new Date(comment.created_at).toLocaleString()
+              : ''}
+          </span>
+        </div>
+
+        {editing ? (
+          <form onSubmit={handleEdit} className="mt-2 space-y-2">
+            <textarea
+              value={editText}
+              onChange={(event) => setEditText(event.target.value)}
+              maxLength={5000}
+              rows={2}
+              className="w-full rounded-lg border border-gray-200 bg-white p-2 text-sm outline-none focus:border-orange-400"
+            />
+            <div className="flex gap-2">
+              <button
+                type="submit"
+                disabled={busy || !editText.trim()}
+                className="rounded-lg bg-orange-600 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50"
+              >
+                Save
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditing(false)
+                  setEditText(comment.body || '')
+                }}
+                className="rounded-lg bg-gray-200 px-3 py-1.5 text-xs font-bold text-gray-700"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        ) : (
+          <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-gray-700">
+            {comment.body}
+          </p>
+        )}
+
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setShowReply((value) => !value)}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-orange-600"
+          >
+            <Reply size={13} />
+            Reply
+          </button>
+
+          {comment.is_mine && comment.status !== 'removed' && (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditing(true)
+                  setEditText(comment.body || '')
+                }}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-orange-600"
+              >
+                <Pencil size={13} />
+                Edit
+              </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={busy}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-red-600"
+              >
+                <Trash2 size={13} />
+                Delete
+              </button>
+            </>
+          )}
+        </div>
+
+        {showReply && (
+          <form onSubmit={handleReply} className="mt-3 flex gap-2">
+            <input
+              value={replyText}
+              onChange={(event) => setReplyText(event.target.value)}
+              maxLength={5000}
+              placeholder="Write a reply..."
+              className="min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-orange-400"
+            />
+            <button
+              type="submit"
+              disabled={busy || !replyText.trim()}
+              className="rounded-lg bg-orange-600 px-3 text-white disabled:opacity-50"
+              aria-label="Send reply"
+            >
+              <Send size={15} />
+            </button>
+          </form>
+        )}
+      </div>
+
+      {comment.replies?.length > 0 && (
+        <div className="ml-4 space-y-3 border-l-2 border-orange-100 pl-3 sm:ml-6">
+          {comment.replies.map((reply) => (
+            <ComplaintCommentItem
+              key={reply.id}
+              comment={reply}
+              onRefresh={onRefresh}
+              navigate={navigate}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+function ComplaintCard({
+  complaint,
+  adminMode,
+  onDelete,
+  enableInteractions = false,
+}) {
   const isAnonymous = Number(complaint.is_anonymous) === 1
+
+  const navigate = useNavigate()
+  const { user } = useAuth()
+
   const [selectedImage, setSelectedImage] = useState(null)
+
+  const [isLiked, setIsLiked] = useState(false)
+  const [likeCount, setLikeCount] = useState(
+    Number(complaint.like_count) || 0
+  )
+
+  const [comments, setComments] = useState([])
+  const [commentText, setCommentText] = useState('')
+  const [showComments, setShowComments] = useState(false)
+  const [commentsLoading, setCommentsLoading] = useState(false)
+  const [submittingComment, setSubmittingComment] = useState(false)
+  const loadComments = useCallback(async () => {
+    try {
+      setCommentsLoading(true)
+      const response = await api.get(`/complaints/${complaint.id}/comments`)
+      setComments(response.data.comments || [])
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to load comments.')
+    } finally {
+      setCommentsLoading(false)
+    }
+  }, [complaint.id])
+
+  useEffect(() => {
+    if (!enableInteractions || !user) return
+
+    let active = true
+
+    api.get(`/complaints/${complaint.id}/reaction`)
+      .then((response) => {
+        if (!active) return
+        setIsLiked(Boolean(response.data.is_liked))
+        setLikeCount(Number(response.data.like_count) || 0)
+      })
+      .catch(() => {})
+
+    return () => {
+      active = false
+    }
+  }, [complaint.id, enableInteractions, user])
+
+  async function handleLike() {
+    if (!user) {
+      navigate('/login')
+      return
+    }
+
+    try {
+      const response = await api.post(`/complaints/${complaint.id}/reaction`)
+      setIsLiked(Boolean(response.data.is_liked))
+      setLikeCount(Number(response.data.like_count) || 0)
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to update reaction.')
+    }
+  }
+
+  async function handleAddComment(event) {
+    event.preventDefault()
+
+    if (!user) {
+      navigate('/login')
+      return
+    }
+
+    if (!commentText.trim()) return
+
+    try {
+      setSubmittingComment(true)
+      await api.post(`/complaints/${complaint.id}/comments`, {
+        body: commentText.trim(),
+        parent_comment_id: null,
+      })
+      setCommentText('')
+      await loadComments()
+      toast.success('Comment added.')
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to add comment.')
+    } finally {
+      setSubmittingComment(false)
+    }
+  }
+
+  async function handleToggleComments() {
+    if (!user) {
+      navigate('/login')
+      return
+    }
+
+    if (showComments) {
+      setShowComments(false)
+      return
+    }
+
+    setShowComments(true)
+    await loadComments()
+  }
+
+  function countComments(items) {
+    return items.reduce(
+      (total, item) => total + 1 + countComments(item.replies || []),
+      0
+    )
+  }
 
   const imageAttachments = (complaint.attachments || []).filter(
     (attachment) => attachment.mime_type?.startsWith('image/')
@@ -74,7 +378,7 @@ function ComplaintCard({ complaint, adminMode, onDelete }) {
                 <Store size={12} className="text-orange-500" />
                 {complaint.shop_name || 'Unknown Shop'}
               </span>
-              <span className="text-gray-300">•</span>
+              <span className="text-gray-300">â€¢</span>
               <span>{formatDate(complaint.created_at)}</span>
             </div>
           </div>
@@ -212,6 +516,76 @@ function ComplaintCard({ complaint, adminMode, onDelete }) {
         </div>
       )}
 
+      {enableInteractions && (
+        <div className="border-t border-gray-100 px-5 py-4 sm:px-6">
+          <div className="flex items-center gap-5">
+            <button
+              type="button"
+              onClick={handleLike}
+              className={`inline-flex items-center gap-2 text-sm font-semibold transition ${
+                isLiked ? 'text-rose-600' : 'text-gray-500 hover:text-rose-600'
+              }`}
+            >
+              <Heart size={18} fill={isLiked ? 'currentColor' : 'none'} />
+              Like
+              <span>{likeCount}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleToggleComments}
+              className="inline-flex items-center gap-2 text-sm font-semibold text-gray-500 transition hover:text-orange-600"
+            >
+              <MessageCircle size={18} />
+              Comment
+              {showComments ? <span>{countComments(comments)}</span> : null}
+            </button>
+          </div>
+
+          {showComments && (
+            <div className="mt-4 space-y-4">
+              <form onSubmit={handleAddComment} className="flex gap-2">
+                <input
+                  value={commentText}
+                  onChange={(event) => setCommentText(event.target.value)}
+                  maxLength={5000}
+                  placeholder="Write a comment..."
+                  className="min-w-0 flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none transition focus:border-orange-400"
+                />
+                <button
+                  type="submit"
+                  disabled={submittingComment || !commentText.trim()}
+                  className="inline-flex items-center justify-center rounded-xl bg-orange-600 px-4 text-white transition hover:bg-orange-700 disabled:opacity-50"
+                  aria-label="Send comment"
+                >
+                  <Send size={17} />
+                </button>
+              </form>
+
+              {commentsLoading ? (
+                <p className="py-4 text-center text-sm text-gray-400">
+                  Loading comments...
+                </p>
+              ) : comments.length === 0 ? (
+                <p className="py-4 text-center text-sm text-gray-400">
+                  No comments yet. Be the first to comment.
+                </p>
+              ) : (
+                <div className="space-y-4">
+                  {comments.map((comment) => (
+                    <ComplaintCommentItem
+                      key={comment.id}
+                      comment={comment}
+                      onRefresh={loadComments}
+                      navigate={navigate}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
       <div className="flex items-center justify-between border-t border-gray-100 px-5 py-3.5 sm:px-6">
         <p className="text-xs font-semibold text-gray-400">
           Complaint #{complaint.id}
@@ -254,7 +628,6 @@ export default function ComplaintList({
   title,
   subtitle,
   adminMode = false,
-  showAdminNote = false,
 }) {
   const [complaints, setComplaints] = useState([])
   const [pagination, setPagination] = useState({
@@ -296,6 +669,7 @@ export default function ComplaintList({
   }, [endpoint, page])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Async complaint data loading.
     loadComplaints()
   }, [loadComplaints])
 
@@ -445,6 +819,7 @@ export default function ComplaintList({
               complaint={complaint}
               adminMode={adminMode}
               onDelete={handleDelete}
+              enableInteractions={endpoint === '/complaints' && !adminMode}
             />
           ))}
         </div>
@@ -486,3 +861,5 @@ export default function ComplaintList({
     </div>
   )
 }
+
+

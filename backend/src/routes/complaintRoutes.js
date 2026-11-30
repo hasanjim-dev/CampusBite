@@ -1,4 +1,4 @@
-
+﻿
 const express = require("express");
 
 const {
@@ -11,6 +11,14 @@ const {
   getAdminComplaints,
   deleteComplaint
 } = require("../controllers/complaintController");
+const {
+  getComplaintReaction,
+  toggleComplaintReaction,
+  getComplaintComments,
+  createComplaintComment,
+  updateComplaintComment,
+  deleteComplaintComment
+} = require("../controllers/complaintInteractionController");
 
 const authMiddleware = require("../middleware/authMiddleware");
 const authorizeRoles = require("../middleware/roleMiddleware");
@@ -18,7 +26,6 @@ const authorizeRoles = require("../middleware/roleMiddleware");
 const {
   uploadComplaintAttachments
 } = require("../middleware/complaintUpload");
-
 const router = express.Router();
 
 // PUBLIC: Get complaint categories
@@ -81,5 +88,51 @@ router.delete(
   authorizeRoles("admin"),
   deleteComplaint
 );
+// STUDENT + SHOP OWNER: Get complaint like status
+router.get(
+  "/:id/reaction",
+  authMiddleware,
+  authorizeRoles("student", "shop_owner"),
+  getComplaintReaction
+);
 
+// STUDENT + SHOP OWNER: Like or unlike complaint
+router.post(
+  "/:id/reaction",
+  authMiddleware,
+  authorizeRoles("student", "shop_owner"),
+  toggleComplaintReaction
+);
+
+// STUDENT + SHOP OWNER: Get complaint comments and replies
+router.get(
+  "/:id/comments",
+  authMiddleware,
+  authorizeRoles("student", "shop_owner"),
+  getComplaintComments
+);
+
+// STUDENT + SHOP OWNER: Create comment or reply
+router.post(
+  "/:id/comments",
+  authMiddleware,
+  authorizeRoles("student", "shop_owner"),
+  createComplaintComment
+);
+
+// STUDENT + SHOP OWNER: Edit own complaint comment
+router.put(
+  "/comments/:commentId",
+  authMiddleware,
+  authorizeRoles("student", "shop_owner"),
+  updateComplaintComment
+);
+
+// STUDENT + SHOP OWNER: Delete own complaint comment
+router.delete(
+  "/comments/:commentId",
+  authMiddleware,
+  authorizeRoles("student", "shop_owner"),
+  deleteComplaintComment
+);
 module.exports = router;
