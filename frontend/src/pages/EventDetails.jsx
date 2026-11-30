@@ -14,9 +14,10 @@ import {
   CalendarCheck,
   AlertCircle,
   RefreshCw,
-  CheckCircle2,
-  Building2,
-  ChevronRight,
+  UserPlus,
+  Trash2,
+  UtensilsCrossed,
+  ExternalLink,
 } from 'lucide-react'
 import api from '../api/axios'
 import { useAuth } from '../context/AuthContext'
@@ -85,54 +86,6 @@ function DetailItem({ icon: Icon, label, value }) {
   )
 }
 
-function ShopCard({ shop }) {
-  return (
-    <div className="group bg-white border border-gray-100 rounded-3xl p-5 shadow-sm hover:shadow-xl hover:shadow-orange-900/5 hover:-translate-y-1 transition-all duration-300">
-      <div className="flex items-center gap-4">
-        {shop.logo_url ? (
-          <img
-            src={getImageUrl(shop.logo_url)}
-            alt={shop.name}
-            className="w-16 h-16 rounded-2xl object-cover border border-gray-100"
-          />
-        ) : (
-          <div className="w-16 h-16 rounded-2xl bg-orange-50 flex items-center justify-center shrink-0">
-            <Store size={27} className="text-orange-600" />
-          </div>
-        )}
-
-        <div className="min-w-0 flex-1">
-          <h3 className="font-extrabold text-gray-900 text-lg truncate group-hover:text-orange-600 transition-colors">
-            {shop.name}
-          </h3>
-
-          <p className="flex items-center gap-1.5 text-sm text-gray-500 mt-1">
-            <MapPin size={14} className="text-orange-500 shrink-0" />
-            <span className="truncate">
-              {shop.location || 'Campus Shop'}
-            </span>
-          </p>
-        </div>
-
-        <span className="w-9 h-9 rounded-full bg-gray-50 flex items-center justify-center shrink-0">
-          <ChevronRight size={18} className="text-gray-400" />
-        </span>
-      </div>
-
-      {shop.description && (
-        <p className="text-sm text-gray-500 leading-relaxed mt-5 pt-4 border-t border-gray-100 line-clamp-2">
-          {shop.description}
-        </p>
-      )}
-
-      <div className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-orange-600">
-        <CheckCircle2 size={15} />
-        Participating Shop
-      </div>
-    </div>
-  )
-}
-
 function EventDetailsSkeleton() {
   return (
     <div className="max-w-6xl mx-auto pb-14 animate-pulse">
@@ -155,6 +108,7 @@ function EventDetailsSkeleton() {
   )
 }
 
+
 export default function EventDetails() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -162,11 +116,16 @@ export default function EventDetails() {
   const isAdmin = user?.role === 'admin'
 
   const [event, setEvent] = useState(null)
-  const [shops, setShops] = useState([])
-  const [selectedShop, setSelectedShop] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [addingShop, setAddingShop] = useState(false)
+  const [participants, setParticipants] = useState([])
+  const [eligibleUsers, setEligibleUsers] = useState([])
+  const [selectedParticipant, setSelectedParticipant] = useState('')
+  const [participantSearch, setParticipantSearch] = useState('')
+  const [participantDropdownOpen, setParticipantDropdownOpen] = useState(false)
+  const [addingParticipant, setAddingParticipant] = useState(false)
+  const [removingParticipantId, setRemovingParticipantId] = useState(null)
+  const [expandedParticipantShopId, setExpandedParticipantShopId] = useState(null)
 
   const fetchEvent = async () => {
     try {
@@ -189,59 +148,104 @@ export default function EventDetails() {
     }
   }
 
-  const fetchShops = async () => {
+const fetchParticipants = async () => {
     try {
-      const response = await api.get('/shops')
+      const response = await api.get(`/events/${id}/participants`)
 
       if (response.data.success) {
-        setShops(response.data.shops || [])
+        setParticipants(response.data.participants || [])
       }
     } catch (err) {
-      alert(
-        err.response?.data?.message || 'Failed to load shops.'
-      )
+      alert(err.response?.data?.message || 'Failed to load event participants.')
     }
   }
 
-  useEffect(() => {
-    fetchEvent()
-  }, [id])
+  const fetchEligibleUsers = async () => {
+    try {
+      const response = await api.get('/admin/users?page=1&limit=100')
 
-  useEffect(() => {
-    if (isAdmin) {
-      fetchShops()
+      if (response.data.success) {
+        setEligibleUsers(
+          (response.data.users || []).filter(
+            account =>
+              account.status === 'active' &&
+              ['student', 'shop_owner'].includes(account.role)
+          )
+        )
+      }
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to load eligible users.')
     }
-  }, [isAdmin])
+  }
 
-  const handleAddShop = async (e) => {
+  const handleAddParticipant = async (e) => {
     e.preventDefault()
 
-    if (!selectedShop) {
-      alert('Please select a shop.')
+    if (!selectedParticipant) {
+      alert('Please select a student or shop owner.')
       return
     }
 
     try {
-      setAddingShop(true)
+      setAddingParticipant(true)
 
-      const response = await api.post(`/events/${id}/shops`, {
-        shop_id: Number(selectedShop),
+      const response = await api.post(`/events/${id}/participants`, {
+        user_id: Number(selectedParticipant),
       })
 
       if (response.data.success) {
-        alert('Shop added to event successfully!')
-        setSelectedShop('')
-        await fetchEvent()
+        alert(response.data.message || 'Participant added successfully.')
+        setSelectedParticipant('')
+        setParticipantSearch('')
+        setParticipantDropdownOpen(false)
+        setParticipantSearch('')
+        await Promise.all([fetchParticipants(), fetchEvent()])
       }
     } catch (err) {
-      alert(
-        err.response?.data?.message || 'Failed to add shop to event.'
-      )
+      alert(err.response?.data?.message || 'Failed to add participant.')
     } finally {
-      setAddingShop(false)
+      setAddingParticipant(false)
     }
   }
 
+  const handleRemoveParticipant = async (userId) => {
+    if (!window.confirm('Remove this participant and deactivate their event shop?')) {
+      return
+    }
+
+    try {
+      setRemovingParticipantId(userId)
+
+      const response = await api.delete(
+        `/events/${id}/participants/${userId}`
+      )
+
+      if (response.data.success) {
+        alert(response.data.message || 'Participant removed.')
+        await Promise.all([fetchParticipants(), fetchEvent()])
+      }
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to remove participant.')
+    } finally {
+      setRemovingParticipantId(null)
+    }
+  }
+  useEffect(() => {
+    // Fetch event data after the component mounts or event ID changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchEvent()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id])
+
+  useEffect(() => {
+    if (isAdmin) {
+      // Fetch admin-only data after the component mounts.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      fetchParticipants()
+      fetchEligibleUsers()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdmin, id])
   const handleShare = async () => {
     try {
       if (navigator.share) {
@@ -293,9 +297,13 @@ export default function EventDetails() {
     )
   }
 
-  const availableShops = shops.filter(
-    shop => !event.shops?.some(
-      eventShop => Number(eventShop.id) === Number(shop.id)
+  const activeParticipants = participants.filter(
+    participant => participant.status === 'active'
+  )
+
+  const availableParticipants = eligibleUsers.filter(
+    account => !activeParticipants.some(
+      participant => Number(participant.user_id) === Number(account.id)
     )
   )
 
@@ -426,103 +434,320 @@ export default function EventDetails() {
         </div>
       </article>
 
-      <section className="mt-12">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-600 mb-2">
-              Event Partners
-            </p>
-
-            <h2 className="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">
-              Participating Shops
-            </h2>
-
-            <p className="text-sm text-gray-500 mt-2">
-              Discover the campus shops participating in this event.
-            </p>
+      {/* Admin: manage event participants */}
+      {isAdmin && (
+        <section className="mt-8 bg-white border border-gray-100 rounded-3xl p-6 sm:p-8 shadow-sm">
+          <div className="flex items-center gap-3 mb-6">
+            <span className="w-11 h-11 rounded-xl bg-orange-50 flex items-center justify-center">
+              <UserPlus size={21} className="text-orange-600" />
+            </span>
+            <div>
+              <h3 className="font-extrabold text-gray-900">Manage Event Participants</h3>
+              <p className="text-xs text-gray-500 mt-1">
+                Add students or shop owners. Each participant receives an event shop.
+              </p>
+            </div>
           </div>
 
-          <span className="inline-flex items-center gap-2 rounded-xl bg-orange-50 text-orange-700 px-4 py-2.5 text-sm font-bold w-fit">
-            <Store size={17} />
-            {event.shops?.length || 0} Shops
+          <form onSubmit={handleAddParticipant} className="flex flex-col sm:flex-row gap-3 mb-6">
+            <div className="flex-1 min-w-0 relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setParticipantDropdownOpen(open => !open)
+                  setParticipantSearch('')
+                }}
+                className="w-full flex items-center justify-between border border-gray-200 bg-gray-50 rounded-xl px-4 py-3 text-sm text-left outline-none focus:border-orange-400"
+                aria-expanded={participantDropdownOpen}
+              >
+                <span className={selectedParticipant ? 'text-gray-900' : 'text-gray-500'}>
+                  {eligibleUsers.find(account => String(account.id) === selectedParticipant)?.name || 'Select a student or shop owner'}
+                </span>
+                <span className="text-gray-500">⌄</span>
+              </button>
+
+              {participantDropdownOpen && (
+                <div className="absolute z-20 top-full left-0 right-0 mt-2 rounded-xl border border-gray-200 bg-white shadow-lg overflow-hidden">
+                  <div className="p-2 border-b border-gray-100">
+                    <input
+                      type="search"
+                      value={participantSearch}
+                      onChange={e => setParticipantSearch(e.target.value)}
+                      onKeyDown={e => {
+                        if (e.key === 'Enter') e.preventDefault()
+                      }}
+                      placeholder="Search by name or ID..."
+                      className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-orange-400"
+                    />
+                  </div>
+
+                  <div className="max-h-60 overflow-y-auto">
+                    {availableParticipants
+                      .filter(account => {
+                        const search = participantSearch.trim().toLowerCase()
+                        return (
+                          !search ||
+                          String(account.name || '').toLowerCase().includes(search) ||
+                          String(account.id).includes(search)
+                        )
+                      })
+                      .map(account => (
+                        <button
+                          key={account.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedParticipant(String(account.id))
+                            setParticipantDropdownOpen(false)
+                            setParticipantSearch('')
+                          }}
+                          className="block w-full px-4 py-3 text-left text-sm text-gray-800 hover:bg-orange-50 transition-colors"
+                        >
+                          {account.name}
+                        </button>
+                      ))}
+
+                    {availableParticipants.filter(account => {
+                      const search = participantSearch.trim().toLowerCase()
+                      return (
+                        !search ||
+                        String(account.name || '').toLowerCase().includes(search) ||
+                        String(account.id).includes(search)
+                      )
+                    }).length === 0 && (
+                      <p className="px-4 py-3 text-sm text-gray-500">
+                        No matching participants found.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div><button
+              type="submit"
+              disabled={!selectedParticipant || addingParticipant}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange-600 hover:bg-orange-700 disabled:opacity-50 text-white px-6 py-3 text-sm font-bold transition"
+            >
+              {addingParticipant ? (
+                <RefreshCw size={17} className="animate-spin" />
+              ) : (
+                <Plus size={18} />
+              )}
+              {addingParticipant ? 'Adding...' : 'Add Participant'}
+            </button>
+          </form>
+
+          {activeParticipants.length > 0 ? (
+            <div className="space-y-3">
+              {activeParticipants.map(participant => (
+                <div
+                  key={participant.participant_id}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-gray-100 rounded-2xl p-4"
+                >
+                  <div className="min-w-0">
+                    <p className="font-bold text-gray-900">{participant.user_name}</p>
+                    <p className="text-sm text-gray-500 break-all">{participant.email}</p>
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      <span className="text-xs rounded-full bg-orange-50 text-orange-700 px-3 py-1">
+                        {participant.role}
+                      </span>
+                      <span className="text-xs rounded-full bg-gray-100 text-gray-600 px-3 py-1">
+                        {participant.shop_name || 'Event shop'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveParticipant(participant.user_id)}
+                    disabled={removingParticipantId === participant.user_id}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 disabled:opacity-50 px-4 py-2.5 text-sm font-bold"
+                  >
+                    {removingParticipantId === participant.user_id ? (
+                      <RefreshCw size={16} className="animate-spin" />
+                    ) : (
+                      <Trash2 size={16} />
+                    )}
+                    Remove
+                  </button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-gray-500 text-center py-6">
+              No participants have been added to this event yet.
+            </p>
+          )}
+
+          {availableParticipants.length === 0 && (
+            <p className="text-xs text-gray-400 mt-4">
+              No additional active students or shop owners are available to add.
+            </p>
+          )}
+        </section>
+      )}
+
+      {/* Participant event shops and their menus */}
+      <section className="mt-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest text-orange-600 mb-2">
+              Event Marketplace
+            </p>
+            <h2 className="text-2xl font-black text-gray-900">Participant Shops</h2>
+            <p className="text-sm text-gray-500 mt-1">
+              Explore shops and food items managed by event participants.
+            </p>
+          </div>
+          <span className="text-sm font-semibold text-gray-500">
+            {event.participant_shops?.length || 0} shops
           </span>
         </div>
 
-        {isAdmin && (
-          <form
-            onSubmit={handleAddShop}
-            className="bg-white border border-gray-100 rounded-3xl p-6 md:p-7 mb-7 shadow-sm"
-          >
-            <div className="flex items-center gap-3 mb-5">
-              <span className="w-11 h-11 rounded-xl bg-orange-50 flex items-center justify-center">
-                <Building2 size={21} className="text-orange-600" />
-              </span>
+        {event.participant_shops?.length > 0 ? (
+          <div className="grid md:grid-cols-2 gap-5">
+            {event.participant_shops.map(shop => {
+              const isMyShop = Number(user?.id) === Number(shop.user_id)
 
-              <div>
-                <h3 className="font-extrabold text-gray-900">
-                  Add a Participating Shop
-                </h3>
-                <p className="text-xs text-gray-500 mt-1">
-                  Select a shop to include in this event.
-                </p>
-              </div>
-            </div>
+              return (
+                <article
+                  key={shop.event_shop_id}
+                  className="bg-white border border-gray-100 rounded-3xl overflow-hidden shadow-sm"
+                >
+                  <div className="p-5">
+                    <button
+                      type="button"
+                      onClick={() => setExpandedParticipantShopId(
+                        current => current === shop.event_shop_id ? null : shop.event_shop_id
+                      )}
+                      aria-expanded={expandedParticipantShopId === shop.event_shop_id}
+                      className="w-full flex items-start gap-4 text-left"
+                    >
+                      {shop.logo_url ? (
+                        <img
+                          src={getImageUrl(shop.logo_url)}
+                          alt={`${shop.name} logo`}
+                          className="w-16 h-16 rounded-2xl object-cover border border-gray-100"
+                        />
+                      ) : (
+                        <div className="w-16 h-16 rounded-2xl bg-orange-50 flex items-center justify-center">
+                          <Store size={27} className="text-orange-500" />
+                        </div>
+                      )}
 
-            <div className="flex flex-col sm:flex-row gap-3">
-              <select
-                value={selectedShop}
-                onChange={e => setSelectedShop(e.target.value)}
-                className="flex-1 min-w-0 border border-gray-200 bg-gray-50 rounded-xl px-4 py-3.5 text-sm text-gray-700 outline-none focus:border-orange-400 focus:ring-4 focus:ring-orange-500/10 transition"
-              >
-                <option value="">Select a shop</option>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-extrabold text-lg text-gray-900 break-words">
+                          {shop.name}
+                        </h3>
+                        <p className="text-xs text-gray-500 mt-1">
+                          Managed by {shop.participant_name}
+                        </p>
+                        {shop.location && (
+                          <p className="text-xs text-gray-500 mt-2 flex items-center gap-1">
+                            <MapPin size={13} /> {shop.location}
+                          </p>
+                        )}
+                      </div>
+                      <span className="shrink-0 text-gray-500 text-lg">
+                        {expandedParticipantShopId === shop.event_shop_id ? '−' : '+'}
+                      </span>
+                    </button>
 
-                {availableShops.map(shop => (
-                  <option key={shop.id} value={shop.id}>
-                    {shop.name}
-                  </option>
-                ))}
-              </select>
+                    {shop.description && (
+                      <p className="text-sm text-gray-600 leading-6 mt-4">
+                        {shop.description}
+                      </p>
+                    )}
 
-              <button
-                type="submit"
-                disabled={!selectedShop || addingShop}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange-600 hover:bg-orange-700 disabled:opacity-50 disabled:cursor-not-allowed text-white px-6 py-3.5 text-sm font-bold transition"
-              >
-                {addingShop ? (
-                  <RefreshCw size={17} className="animate-spin" />
-                ) : (
-                  <Plus size={18} />
-                )}
-                {addingShop ? 'Adding...' : 'Add Shop'}
-              </button>
-            </div>
+                    <div className="flex flex-wrap gap-x-4 gap-y-2 mt-3 text-xs text-gray-500">
+                      {shop.contact_phone && <span>Phone: {shop.contact_phone}</span>}
+                      {shop.contact_email && <span>Email: {shop.contact_email}</span>}
+                      {shop.opening_hours && <span>Hours: {shop.opening_hours}</span>}
+                    </div>
 
-            {availableShops.length === 0 && (
-              <p className="text-sm text-gray-500 mt-4">
-                No additional active shops available to add.
-              </p>
-            )}
-          </form>
-        )}
+                    {isMyShop && (
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/events/${id}/my-shop`)}
+                        className="mt-4 inline-flex items-center gap-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white px-4 py-2.5 text-sm font-bold transition"
+                      >
+                        Manage Your Event Shop
+                        <ExternalLink size={15} />
+                      </button>
+                    )}
+                  </div>
 
-        {event.shops?.length > 0 ? (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {event.shops.map(shop => (
-              <ShopCard key={shop.id} shop={shop} />
-            ))}
+                  {expandedParticipantShopId === shop.event_shop_id && (
+                    <div className="border-t border-gray-100 bg-gray-50/70 p-5">
+                    <h4 className="font-bold text-gray-800 flex items-center gap-2 mb-4">
+                      <UtensilsCrossed size={17} className="text-orange-600" />
+                      Menu ({shop.food_items?.length || 0})
+                    </h4>
+
+                    {shop.food_items?.length > 0 ? (
+                      <div className="space-y-3">
+                        {shop.food_items.map(item => (
+                          <div
+                            key={item.id}
+                            className="flex items-center gap-3 bg-white border border-gray-100 rounded-2xl p-3"
+                          >
+                            {item.image_url ? (
+                              <img
+                                src={getImageUrl(item.image_url)}
+                                alt={item.name}
+                                className="w-16 h-16 rounded-xl object-cover"
+                              />
+                            ) : (
+                              <div className="w-16 h-16 rounded-xl bg-gray-100 flex items-center justify-center">
+                                <Store size={20} className="text-gray-400" />
+                              </div>
+                            )}
+
+                            <div className="flex-1 min-w-0">
+                              <p className="font-bold text-sm text-gray-900">{item.name}</p>
+                              {item.description && (
+                                <p className="text-xs text-gray-500 mt-1 line-clamp-2">
+                                  {item.description}
+                                </p>
+                              )}
+                              <div className="flex flex-wrap items-center gap-2 mt-2">
+                                <span className="font-extrabold text-orange-600 text-sm">
+                                  &#2547;{item.final_price ?? item.price}
+                                </span>
+                                {Number(item.discount_percent) > 0 && (
+                                  <span className="text-xs text-gray-400 line-through">
+                                    &#2547;{item.price}
+                                  </span>
+                                )}
+                                {Number(item.discount_percent) > 0 && (
+                                  <span className="text-xs text-green-700">
+                                    {item.discount_percent}% off
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            <span className={`text-xs font-semibold ${Number(item.is_available) === 1 ? 'text-green-600' : 'text-red-500'}`}>
+                              {Number(item.is_available) === 1 ? 'Available' : 'Unavailable'}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-gray-400">
+                        This shop has not added any menu items yet.
+                      </p>
+                    )}
+                  </div>
+                  )}
+                </article>
+              )
+            })}
           </div>
         ) : (
-          <div className="bg-white border border-gray-100 rounded-3xl py-16 px-6 text-center shadow-sm">
-            <span className="w-16 h-16 rounded-2xl bg-orange-50 flex items-center justify-center mx-auto mb-5">
-              <Store size={30} className="text-orange-500" />
-            </span>
-
-            <h3 className="text-xl font-extrabold text-gray-900">
-              No participating shops yet
-            </h3>
-
-            <p className="text-sm text-gray-500 mt-2 max-w-sm mx-auto">
-              Participating campus shops will appear here once they are added to this event.
+          <div className="bg-white border border-gray-100 rounded-3xl py-12 px-6 text-center shadow-sm">
+            <Store size={30} className="text-orange-400 mx-auto mb-3" />
+            <h3 className="font-bold text-gray-900">No participant shops yet</h3>
+            <p className="text-sm text-gray-500 mt-2">
+              Event participant shops will appear here once participants are added.
             </p>
           </div>
         )}
