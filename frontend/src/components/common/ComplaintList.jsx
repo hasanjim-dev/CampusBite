@@ -518,7 +518,7 @@ function ComplaintCard({
 
       {enableInteractions && (
         <div className="border-t border-gray-100 px-5 py-4 sm:px-6">
-          <div className="flex items-center gap-5">
+          <div className="flex items-center justify-between gap-5 w-full">
             <button
               type="button"
               onClick={handleLike}
@@ -819,7 +819,7 @@ export default function ComplaintList({
               complaint={complaint}
               adminMode={adminMode}
               onDelete={handleDelete}
-              enableInteractions={endpoint === '/complaints' && !adminMode}
+              enableInteractions={(endpoint === '/complaints' || endpoint === '/complaints/my-complaints') && !adminMode}
             />
           ))}
         </div>
