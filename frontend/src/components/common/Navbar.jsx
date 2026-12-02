@@ -5,7 +5,6 @@ import {
   Menu,
   X,
   LogOut,
-  ChevronDown,
   UtensilsCrossed,
   UserCircle,
   Home,
@@ -22,6 +21,7 @@ import {
   Sparkles,
   ArrowRight,
   Compass,
+  ChevronRight,
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 
@@ -35,6 +35,7 @@ const roleLinks = {
   student: [
     { to: '/complaints', label: 'Complaints', icon: MessageSquareWarning },
     { to: '/notifications', label: 'Notifications', icon: Bell },
+    { to: '/favorites', label: 'My Favorites', icon: Heart },
     { to: '/profile', label: 'My Profile', icon: UserRound },
   ],
   shop_owner: [
@@ -56,7 +57,6 @@ export default function Navbar() {
   const navigate = useNavigate()
 
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [shopsMenuOpen, setShopsMenuOpen] = useState(false)
 
   const links = [
     ...(user
@@ -66,366 +66,232 @@ export default function Navbar() {
     ...(roleLinks[user?.role] || []),
   ]
 
-  const closeMenus = () => {
+  const closeMenu = () => {
     setMobileOpen(false)
-    setShopsMenuOpen(false)
   }
 
   const onLogout = async () => {
-    await logout()
-    closeMenus()
-    navigate('/login')
+    try {
+      await logout()
+      closeMenu()
+      navigate('/login')
+    } catch (error) {
+      console.error('Logout failed:', error)
+    }
   }
 
   const navLinkClass = ({ isActive }) =>
-    `group relative flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-[13px] font-semibold transition-all duration-200 ${
+    `group flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-[13px] font-semibold transition-all duration-200 ${
       isActive
-        ? 'border border-teal-400/20 bg-teal-400/10 text-teal-300 shadow-[inset_0_0_18px_rgba(20,184,166,0.05)]'
-        : 'border border-transparent text-slate-400 hover:border-slate-700/70 hover:bg-slate-800/70 hover:text-slate-100'
+        ? 'border-teal-400/20 bg-gradient-to-r from-teal-400/15 to-cyan-400/5 text-teal-300 shadow-[inset_3px_0_0_#2dd4bf]'
+        : 'border-transparent text-slate-400 hover:border-slate-700/70 hover:bg-slate-800/70 hover:text-slate-100'
     }`
 
-  const mobileLinkClass = ({ isActive }) =>
-    `flex items-center gap-3 rounded-xl border px-4 py-3.5 text-sm font-semibold transition-all duration-200 ${
-      isActive
-        ? 'border-teal-400/20 bg-teal-400/10 text-teal-300'
-        : 'border-transparent text-slate-300 hover:border-slate-700 hover:bg-slate-800 hover:text-white'
-    }`
+  const SidebarContent = () => (
+    <>
+      {/* Brand */}
+      <Link
+        to="/"
+        onClick={closeMenu}
+        className="group mb-8 flex shrink-0 items-center gap-3 px-2 pt-2"
+      >
+        <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-teal-300/20 bg-gradient-to-br from-teal-400 to-teal-700 text-[#052b2a] shadow-[0_8px_24px_rgba(20,184,166,0.18)] transition duration-300 group-hover:-rotate-6">
+          <UtensilsCrossed size={23} strokeWidth={2.4} />
 
-  return (
-    <nav className="sticky top-0 z-50 border-b border-slate-700/60 bg-[#0b1423]/90 shadow-[0_8px_30px_rgba(0,0,0,0.2)] backdrop-blur-2xl">
-      <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-
-        {/* Brand */}
-        <Link
-          to="/"
-          onClick={closeMenus}
-          className="group flex shrink-0 items-center gap-3"
-        >
-          <div className="relative flex h-11 w-11 items-center justify-center rounded-2xl border border-teal-300/20 bg-gradient-to-br from-teal-400 to-teal-700 text-[#052b2a] shadow-[0_8px_24px_rgba(20,184,166,0.18)] transition-all duration-300 group-hover:-rotate-6 group-hover:scale-105">
-            <UtensilsCrossed size={22} strokeWidth={2.4} />
-
-            <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full border-2 border-[#0b1423] bg-cyan-300">
-              <Sparkles size={8} className="text-[#082f35]" />
-            </span>
-          </div>
-
-          <div className="flex flex-col">
-            <span className="text-[22px] font-black leading-none tracking-[-1px] text-slate-100 transition-colors group-hover:text-teal-300 sm:text-[24px]">
-              Campus<span className="text-teal-400">Bite</span>
-            </span>
-
-            <div className="mt-1.5 flex items-center gap-1.5">
-              <span className="h-[2px] w-4 rounded-full bg-teal-400" />
-              <span className="whitespace-nowrap text-[9px] font-semibold uppercase tracking-[1.5px] text-slate-500 sm:text-[10px]">
-                Campus Food Community
-              </span>
-            </div>
-          </div>
-        </Link>
-
-        {/* Desktop Navigation */}
-        <div className="hidden items-center gap-1 rounded-2xl border border-slate-700/60 bg-[#111e30]/90 p-1.5 xl:flex">
-          {links.map((link) => {
-            const Icon = link.icon
-
-            if (link.to === '/shops') {
-              return (
-                <div key={link.to} className="group relative">
-                  <div className="flex items-center">
-                    <NavLink to="/shops" className={navLinkClass}>
-                      <Icon size={15} strokeWidth={2.1} />
-                      {link.label}
-                    </NavLink>
-
-                    {user?.role === 'student' && (
-                      <button
-                        type="button"
-                        onClick={() => setShopsMenuOpen(!shopsMenuOpen)}
-                        className="ml-0.5 rounded-lg p-2 text-slate-400 transition hover:bg-slate-700/70 hover:text-teal-300"
-                        aria-label="Toggle Shops menu"
-                        aria-expanded={shopsMenuOpen}
-                      >
-                        <ChevronDown
-                          size={15}
-                          className={`transition-transform duration-300 ${
-                            shopsMenuOpen ? 'rotate-180' : ''
-                          }`}
-                        />
-                      </button>
-                    )}
-                  </div>
-
-                  {user?.role === 'student' && shopsMenuOpen && (
-                    <div className="absolute left-0 top-full z-50 w-64 pt-3">
-                      <div className="overflow-hidden rounded-2xl border border-slate-700 bg-[#142238] p-2 shadow-2xl shadow-black/40">
-                        <NavLink
-                          to="/favorites"
-                          onClick={closeMenus}
-                          className={({ isActive }) =>
-                            `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition ${
-                              isActive
-                                ? 'bg-teal-400/10 text-teal-300'
-                                : 'text-slate-300 hover:bg-slate-800 hover:text-teal-300'
-                            }`
-                          }
-                        >
-                          <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-400/15 bg-teal-400/10 text-teal-300">
-                            <Heart size={18} />
-                          </span>
-
-                          <span className="flex-1">
-                            <span className="block">My Favorites</span>
-                            <span className="mt-0.5 block text-xs font-normal text-slate-500">
-                              Your saved shops
-                            </span>
-                          </span>
-
-                          <ArrowRight size={15} />
-                        </NavLink>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )
-            }
-
-            return (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.to === '/'}
-                className={navLinkClass}
-              >
-                <Icon size={15} strokeWidth={2.1} />
-                {link.label}
-              </NavLink>
-            )
-          })}
+          <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full border-2 border-[#0b1423] bg-cyan-300">
+            <Sparkles size={8} className="text-[#082f35]" />
+          </span>
         </div>
 
-        {/* Desktop Actions */}
-        <div className="hidden shrink-0 items-center gap-3 xl:flex">
-          {user ? (
-            <>
-              <div className="flex max-w-44 items-center gap-2.5 rounded-full border border-slate-700/70 bg-[#142238] px-3 py-2">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-teal-400/20 bg-teal-400/10 text-teal-300">
-                  <UserCircle size={19} />
-                </div>
+        <div className="min-w-0">
+          <p className="whitespace-nowrap text-[23px] font-black leading-none tracking-[-1px] text-slate-100">
+            Campus<span className="text-teal-400">Bite</span>
+          </p>
 
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-slate-100">
-                    {user.name}
-                  </p>
-                  <p className="text-[10px] font-medium capitalize text-slate-500">
-                    {user.role?.replace('_', ' ')}
-                  </p>
-                </div>
+          <div className="mt-2 flex items-center gap-1.5">
+            <span className="h-[2px] w-4 rounded-full bg-teal-400" />
+            <span className="whitespace-nowrap text-[9px] font-semibold uppercase tracking-[1.2px] text-slate-500">
+              Campus Food Community
+            </span>
+          </div>
+        </div>
+      </Link>
+
+      {/* Navigation Heading */}
+      <div className="mb-3 shrink-0 px-3">
+        <p className="text-[10px] font-bold uppercase tracking-[1.8px] text-slate-600">
+          Main Menu
+        </p>
+      </div>
+
+      {/* Navigation Links */}
+      <nav className="flex shrink-0 flex-col gap-1.5">
+        {links.map((link) => {
+          const Icon = link.icon
+
+          return (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              end={
+                link.to === '/' ||
+                link.to === '/owner' ||
+                link.to === '/admin'
+              }
+              onClick={closeMenu}
+              className={navLinkClass}
+            >
+              <Icon
+                size={18}
+                strokeWidth={2}
+                className="shrink-0 transition-transform duration-200 group-hover:scale-110"
+              />
+
+              <span className="min-w-0 flex-1">{link.label}</span>
+
+              <ChevronRight
+                size={14}
+                className="shrink-0 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-60"
+              />
+            </NavLink>
+          )
+        })}
+      </nav>
+
+      {/* Bottom Section */}
+      <div className="mt-auto shrink-0 pt-6">
+        <div className="mb-4 overflow-hidden rounded-2xl border border-teal-400/10 bg-gradient-to-br from-[#153346] to-[#14243a] p-3.5">
+          <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl border border-teal-400/20 bg-teal-400/10 text-teal-300">
+            <Compass size={18} />
+          </div>
+
+          <p className="text-xs font-bold text-slate-200">
+            Explore CampusBite
+          </p>
+
+          <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
+            Discover your campus food community.
+          </p>
+        </div>
+
+        {user ? (
+          <div className="space-y-3">
+            <div className="flex items-center gap-3 rounded-2xl border border-slate-700/70 bg-[#142238] p-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-teal-400/20 bg-teal-400/10 text-teal-300">
+                <UserCircle size={22} />
               </div>
 
-              <button
-                type="button"
-                onClick={onLogout}
-                className="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-bold text-slate-200 transition-all duration-200 hover:border-rose-400/30 hover:bg-rose-400/10 hover:text-rose-300"
-              >
-                <LogOut size={16} />
-                Logout
-              </button>
-            </>
-          ) : (
-            <>
-              <Link
-                to="/login"
-                className="rounded-xl px-4 py-3 text-sm font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white"
-              >
-                Login
-              </Link>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-bold text-slate-100">
+                  {user.name}
+                </p>
 
-              <Link
-                to="/register"
-                className="group flex items-center gap-2 rounded-xl border border-teal-300/20 bg-gradient-to-r from-teal-500 to-teal-600 px-5 py-3 text-sm font-bold text-[#062c2b] shadow-[0_8px_22px_rgba(20,184,166,0.16)] transition-all duration-200 hover:-translate-y-0.5 hover:from-teal-400 hover:to-cyan-500"
-              >
-                Get Started
-                <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1" />
-              </Link>
-            </>
-          )}
-        </div>
+                <p className="mt-0.5 text-[10px] capitalize text-slate-500">
+                  {user.role?.replace('_', ' ')}
+                </p>
+              </div>
+            </div>
 
-        {/* Mobile Menu Button */}
+            <button
+              type="button"
+              onClick={onLogout}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-3 text-sm font-bold text-rose-300 transition hover:bg-rose-400/15"
+            >
+              <LogOut size={16} />
+              Logout
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-2">
+            <Link
+              to="/login"
+              onClick={closeMenu}
+              className="flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800/60 px-3 py-3 text-sm font-bold text-slate-200 transition hover:border-teal-400/30 hover:text-teal-300"
+            >
+              Login
+            </Link>
+
+            <Link
+              to="/register"
+              onClick={closeMenu}
+              className="flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-teal-500 to-teal-600 px-2 py-3 text-sm font-bold text-[#062c2b] transition hover:from-teal-400 hover:to-cyan-500"
+            >
+              Join Now
+              <ArrowRight size={14} />
+            </Link>
+          </div>
+        )}
+
+        <p className="mt-5 text-center text-[9px] font-semibold tracking-[1.3px] text-slate-600">
+          MADE FOR YOUR CAMPUS
+        </p>
+      </div>
+    </>
+  )
+
+  return (
+    <>
+      {/* Desktop Fixed Sidebar */}
+      <aside className="fixed inset-y-0 left-0 z-40 hidden h-screen w-[270px] flex-col overflow-x-hidden overflow-y-auto overscroll-contain border-r border-slate-700/60 bg-[#0b1423]/95 px-4 py-5 shadow-[8px_0_30px_rgba(0,0,0,0.18)] backdrop-blur-2xl lg:flex">
+        <SidebarContent />
+      </aside>
+
+      {/* Mobile Topbar */}
+      <header className="sticky top-0 z-40 flex h-[68px] items-center justify-between border-b border-slate-700/60 bg-[#0b1423]/95 px-4 shadow-lg backdrop-blur-2xl lg:hidden">
+        <Link to="/" onClick={closeMenu} className="flex items-center gap-2.5">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-teal-400 to-teal-700 text-[#052b2a]">
+            <UtensilsCrossed size={20} />
+          </div>
+
+          <span className="text-xl font-black tracking-tight text-slate-100">
+            Campus<span className="text-teal-400">Bite</span>
+          </span>
+        </Link>
+
         <button
           type="button"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-700 bg-slate-800 text-slate-200 transition hover:border-teal-400/40 hover:bg-teal-400/10 hover:text-teal-300 xl:hidden"
-          onClick={() => {
-            setMobileOpen(!mobileOpen)
-            setShopsMenuOpen(false)
-          }}
+          onClick={() => setMobileOpen((prev) => !prev)}
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700 bg-slate-800 text-slate-200 transition hover:border-teal-400/40 hover:text-teal-300"
           aria-label="Toggle navigation menu"
           aria-expanded={mobileOpen}
         >
-          {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+          {mobileOpen ? <X size={21} /> : <Menu size={21} />}
         </button>
-      </div>
+      </header>
 
-      {/* Mobile Navigation */}
-      <div
-        className={`grid overflow-hidden transition-all duration-300 ease-in-out xl:hidden ${
-          mobileOpen
-            ? 'grid-rows-[1fr] border-t border-slate-700/70 opacity-100'
-            : 'grid-rows-[0fr] opacity-0'
+      {/* Mobile Overlay */}
+      {mobileOpen && (
+        <button
+          type="button"
+          aria-label="Close navigation menu"
+          onClick={closeMenu}
+          className="fixed inset-0 z-40 bg-black/65 backdrop-blur-sm lg:hidden"
+        />
+      )}
+
+      {/* Mobile Sidebar Drawer */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex h-screen w-[285px] flex-col overflow-x-hidden overflow-y-auto overscroll-contain border-r border-slate-700/70 bg-[#0b1423] px-4 py-5 shadow-2xl transition-transform duration-300 lg:hidden ${
+          mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="min-h-0 overflow-hidden">
-          <div className="bg-[#0d1929] px-4 pb-5 pt-4 sm:px-6">
-            <div className="mx-auto flex max-w-7xl flex-col gap-1.5">
+        <div className="mb-5 flex shrink-0 items-center justify-between">
+          <span className="text-[10px] font-bold uppercase tracking-[1.7px] text-slate-500">
+            Navigation
+          </span>
 
-              <div className="mb-3 overflow-hidden rounded-2xl border border-teal-400/15 bg-gradient-to-br from-[#142c3d] to-[#17243a] p-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-teal-300/20 bg-teal-400/10 text-teal-300">
-                    <Compass size={21} />
-                  </div>
-
-                  <div>
-                    <p className="text-sm font-extrabold text-slate-100">
-                      Explore CampusBite
-                    </p>
-                    <p className="mt-0.5 text-xs text-slate-400">
-                      Discover your campus food community
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {links.map((link) => {
-                const Icon = link.icon
-
-                if (link.to === '/shops') {
-                  return (
-                    <div key={link.to}>
-                      <div className="flex items-center gap-2">
-                        <NavLink
-                          to="/shops"
-                          end
-                          onClick={closeMenus}
-                          className={({ isActive }) =>
-                            `flex flex-1 items-center gap-3 rounded-xl border px-4 py-3.5 text-sm font-semibold transition ${
-                              isActive
-                                ? 'border-teal-400/20 bg-teal-400/10 text-teal-300'
-                                : 'border-transparent text-slate-300 hover:bg-slate-800 hover:text-white'
-                            }`
-                          }
-                        >
-                          <Icon size={18} />
-                          Shops
-                        </NavLink>
-
-                        {user?.role === 'student' && (
-                          <button
-                            type="button"
-                            onClick={() => setShopsMenuOpen(!shopsMenuOpen)}
-                            className="rounded-xl border border-slate-700 p-3 text-slate-400 transition hover:border-teal-400/30 hover:bg-teal-400/10 hover:text-teal-300"
-                            aria-label="Toggle Shops submenu"
-                            aria-expanded={shopsMenuOpen}
-                          >
-                            <ChevronDown
-                              size={18}
-                              className={`transition-transform duration-300 ${
-                                shopsMenuOpen ? 'rotate-180' : ''
-                              }`}
-                            />
-                          </button>
-                        )}
-                      </div>
-
-                      {user?.role === 'student' && shopsMenuOpen && (
-                        <NavLink
-                          to="/favorites"
-                          onClick={closeMenus}
-                          className={({ isActive }) =>
-                            `ml-5 mt-1 flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition ${
-                              isActive
-                                ? 'bg-teal-400/10 text-teal-300'
-                                : 'text-slate-400 hover:bg-slate-800 hover:text-teal-300'
-                            }`
-                          }
-                        >
-                          <Heart size={17} />
-                          My Favorites
-                        </NavLink>
-                      )}
-                    </div>
-                  )
-                }
-
-                return (
-                  <NavLink
-                    key={link.to}
-                    to={link.to}
-                    end={link.to === '/'}
-                    onClick={closeMenus}
-                    className={mobileLinkClass}
-                  >
-                    <Icon size={18} />
-                    {link.label}
-                  </NavLink>
-                )
-              })}
-
-              <div className="mt-3 border-t border-slate-700/70 pt-4">
-                {user ? (
-                  <div className="flex flex-col gap-3">
-                    <div className="flex items-center gap-3 rounded-2xl border border-slate-700 bg-[#142238] p-3">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-full border border-teal-400/20 bg-teal-400/10 text-teal-300">
-                        <UserCircle size={23} />
-                      </div>
-
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-bold text-slate-100">
-                          {user.name}
-                        </p>
-                        <p className="mt-0.5 text-xs capitalize text-slate-500">
-                          {user.role?.replace('_', ' ')}
-                        </p>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={onLogout}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-3.5 text-sm font-bold text-rose-300 transition hover:bg-rose-400/15"
-                    >
-                      <LogOut size={17} />
-                      Logout
-                    </button>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 gap-3">
-                    <Link
-                      to="/login"
-                      onClick={closeMenus}
-                      className="flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3.5 text-sm font-bold text-slate-200 transition hover:border-teal-400/30 hover:text-teal-300"
-                    >
-                      Login
-                    </Link>
-
-                    <Link
-                      to="/register"
-                      onClick={closeMenus}
-                      className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-teal-500 to-teal-600 px-4 py-3.5 text-sm font-bold text-[#062c2b] shadow-lg shadow-teal-950/30 transition hover:from-teal-400 hover:to-cyan-500"
-                    >
-                      Get Started
-                      <ArrowRight size={15} />
-                    </Link>
-                  </div>
-                )}
-              </div>
-
-              <p className="pt-3 text-center text-[10px] font-semibold tracking-[1.5px] text-slate-600">
-                MADE FOR YOUR CAMPUS FOOD COMMUNITY
-              </p>
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={closeMenu}
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700 bg-slate-800 text-slate-300 hover:text-teal-300"
+            aria-label="Close menu"
+          >
+            <X size={18} />
+          </button>
         </div>
-      </div>
-    </nav>
+
+        <SidebarContent />
+      </aside>
+    </>
   )
 }
