@@ -17,6 +17,7 @@ import {
   CheckCircle2,
   Utensils,
   Building2,
+  Upload,
 } from 'lucide-react'
 import BackButton from '../../components/common/BackButton'
 import api from '../../api/axios'
@@ -45,19 +46,19 @@ const emptyShop = {
 }
 
 const inputClass =
-  'w-full rounded-2xl border border-[#e9e5dc] bg-[#fcfbf8] px-4 py-3.5 text-sm text-[#25291f] outline-none transition placeholder:text-[#aaa99f] hover:border-[#d8d0c1] focus:border-[#e97835] focus:bg-white focus:ring-4 focus:ring-orange-100/70'
+  'w-full rounded-2xl border border-slate-700/80 bg-[#111d30] px-4 py-3.5 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 hover:border-slate-600 focus:border-cyan-400 focus:ring-4 focus:ring-cyan-400/10'
 
 function Field({ label, icon: Icon, children, required = false }) {
   return (
-    <div className="space-y-2">
-      <label className="flex items-center gap-2 text-sm font-bold text-[#414438]">
+    <div className="space-y-2.5">
+      <label className="flex items-center gap-2 text-sm font-bold text-slate-200">
         {Icon && (
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#f7eee3] text-[#dc7739]">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-cyan-400/10 bg-cyan-400/10 text-cyan-300">
             <Icon size={15} />
           </span>
         )}
         {label}
-        {required && <span className="text-[#e16c35]">*</span>}
+        {required && <span className="text-rose-400">*</span>}
       </label>
       {children}
     </div>
@@ -67,19 +68,20 @@ function Field({ label, icon: Icon, children, required = false }) {
 function SectionHeading({ icon: Icon, title, description, number }) {
   return (
     <div className="flex items-center gap-4">
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#fff0df] text-[#df783b]">
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-cyan-400/15 bg-cyan-400/10 text-cyan-300">
         <Icon size={22} />
       </div>
+
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-lg font-extrabold tracking-tight text-[#292d23]">
+          <h2 className="text-lg font-extrabold tracking-tight text-white">
             {title}
           </h2>
-          <span className="rounded-full bg-[#f4f1e9] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#929184]">
+          <span className="rounded-full border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
             {number}
           </span>
         </div>
-        <p className="mt-1 text-sm text-[#969589]">{description}</p>
+        <p className="mt-1 text-sm text-slate-400">{description}</p>
       </div>
     </div>
   )
@@ -240,10 +242,10 @@ export default function ManageShop() {
   if (loading) {
     return (
       <div className="flex min-h-96 flex-col items-center justify-center gap-4">
-        <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-orange-50 text-orange-500">
+        <div className="flex h-16 w-16 items-center justify-center rounded-3xl border border-cyan-400/20 bg-cyan-400/10 text-cyan-300">
           <LoaderCircle size={30} className="animate-spin" />
         </div>
-        <p className="text-sm font-semibold text-[#858579]">
+        <p className="text-sm font-semibold text-slate-400">
           Loading your shop information...
         </p>
       </div>
@@ -254,7 +256,7 @@ export default function ManageShop() {
     return (
       <div className="mx-auto max-w-5xl space-y-5">
         <BackButton fallback="/owner" />
-        <div className="rounded-3xl border border-red-200 bg-red-50 p-6 text-red-700">
+        <div className="rounded-3xl border border-rose-500/20 bg-rose-500/10 p-6 text-rose-300">
           {loadError}
         </div>
       </div>
@@ -267,13 +269,13 @@ export default function ManageShop() {
     <div className="mx-auto max-w-6xl space-y-6 pb-12">
       <BackButton fallback="/owner" />
 
-      <section className="relative isolate overflow-hidden rounded-[30px] bg-[#292f25] px-6 py-8 text-white shadow-xl shadow-[#303728]/10 sm:px-9 sm:py-10">
-        <div className="absolute -right-16 -top-24 -z-10 h-72 w-72 rounded-full bg-[#e77b3c]/20 blur-3xl" />
-        <div className="absolute -bottom-28 right-1/3 -z-10 h-64 w-64 rounded-full bg-[#a7b47a]/15 blur-3xl" />
+      <section className="relative isolate overflow-hidden rounded-[30px] border border-slate-700/70 bg-gradient-to-br from-[#172b43] via-[#10243a] to-[#101a30] px-6 py-8 text-white shadow-2xl shadow-black/20 sm:px-9 sm:py-10">
+        <div className="absolute -right-16 -top-24 -z-10 h-72 w-72 rounded-full bg-cyan-400/15 blur-3xl" />
+        <div className="absolute -bottom-28 right-1/3 -z-10 h-64 w-64 rounded-full bg-violet-500/15 blur-3xl" />
 
         <div className="flex flex-col justify-between gap-7 md:flex-row md:items-center">
           <div className="max-w-xl">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-bold tracking-wide text-[#f6d4b8]">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/10 px-3.5 py-2 text-xs font-bold tracking-wide text-cyan-200">
               <Sparkles size={14} />
               OWNER STUDIO
             </div>
@@ -282,36 +284,36 @@ export default function ManageShop() {
               {shopId ? 'Manage your shop' : 'Bring your shop online'}
             </h1>
 
-            <p className="mt-3 max-w-lg text-sm leading-7 text-[#d2d5c9] sm:text-base">
+            <p className="mt-3 max-w-lg text-sm leading-7 text-slate-300 sm:text-base">
               {shopId
                 ? 'Keep your shop profile fresh. Update your details and make it easier for students to discover you.'
                 : 'Create your shop profile and introduce your food business to the CampusBite community.'}
             </p>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3 text-xs font-semibold text-[#d9dfce]">
+            <div className="mt-6 flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-300">
               <span className="flex items-center gap-2">
-                <CheckCircle2 size={15} className="text-[#c5d99b]" />
+                <CheckCircle2 size={15} className="text-teal-300" />
                 Shop profile
               </span>
-              <span className="h-1 w-1 rounded-full bg-white/40" />
+              <span className="h-1 w-1 rounded-full bg-slate-500" />
               <span className="flex items-center gap-2">
-                <CheckCircle2 size={15} className="text-[#c5d99b]" />
+                <CheckCircle2 size={15} className="text-teal-300" />
                 Contact details
               </span>
-              <span className="h-1 w-1 rounded-full bg-white/40" />
+              <span className="h-1 w-1 rounded-full bg-slate-500" />
               <span className="flex items-center gap-2">
-                <CheckCircle2 size={15} className="text-[#c5d99b]" />
+                <CheckCircle2 size={15} className="text-teal-300" />
                 Brand identity
               </span>
             </div>
           </div>
 
-          <div className="flex h-32 w-32 shrink-0 items-center justify-center self-start rounded-[30px] border border-white/15 bg-white/10 text-[#f5b17d] shadow-inner md:h-36 md:w-36 md:self-center">
+          <div className="flex h-32 w-32 shrink-0 items-center justify-center self-start overflow-hidden rounded-[30px] border border-white/15 bg-white/10 text-cyan-300 shadow-inner md:h-36 md:w-36 md:self-center">
             {currentLogo ? (
               <img
                 src={currentLogo}
                 alt="Shop logo"
-                className="h-full w-full rounded-[30px] object-cover"
+                className="h-full w-full object-cover"
               />
             ) : (
               <Store size={58} strokeWidth={1.2} />
@@ -321,13 +323,13 @@ export default function ManageShop() {
       </section>
 
       {!shopId && (
-        <div className="flex items-start gap-3 rounded-2xl border border-[#f3d8b8] bg-[#fff7ed] p-4 text-sm text-[#9b6337]">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#df783b]">
+        <div className="flex items-start gap-3 rounded-2xl border border-cyan-400/20 bg-cyan-400/5 p-4 text-sm text-cyan-100">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-cyan-400/20 bg-cyan-400/10 text-cyan-300">
             <Sparkles size={18} />
           </span>
           <div>
             <p className="font-bold">Your shop is not set up yet</p>
-            <p className="mt-1 leading-6 text-[#a47b59]">
+            <p className="mt-1 leading-6 text-slate-400">
               Complete the information below to create your shop profile.
             </p>
           </div>
@@ -337,7 +339,7 @@ export default function ManageShop() {
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid items-start gap-6 lg:grid-cols-[1fr_320px]">
           <div className="space-y-6">
-            <section className="rounded-[26px] border border-[#ece8df] bg-white p-5 shadow-sm shadow-[#373629]/[0.03] sm:p-7">
+            <section className="rounded-[26px] border border-slate-700/70 bg-[#172438] p-5 shadow-xl shadow-black/10 sm:p-7">
               <SectionHeading
                 icon={Building2}
                 title="Basic information"
@@ -367,14 +369,14 @@ export default function ManageShop() {
                     placeholder="What makes your shop special? Tell students about your food, specialties and experience..."
                     className={`${inputClass} min-h-32 resize-y leading-7`}
                   />
-                  <div className="text-right text-xs text-[#aaa99f]">
+                  <div className="text-right text-xs text-slate-500">
                     {shop.description.length} characters
                   </div>
                 </Field>
               </div>
             </section>
 
-            <section className="rounded-[26px] border border-[#ece8df] bg-white p-5 shadow-sm shadow-[#373629]/[0.03] sm:p-7">
+            <section className="rounded-[26px] border border-slate-700/70 bg-[#172438] p-5 shadow-xl shadow-black/10 sm:p-7">
               <SectionHeading
                 icon={MapPin}
                 title="Contact & location"
@@ -428,17 +430,17 @@ export default function ManageShop() {
           </div>
 
           <aside className="space-y-6 lg:sticky lg:top-6">
-            <section className="overflow-hidden rounded-[26px] border border-[#ece8df] bg-white shadow-sm shadow-[#373629]/[0.03]">
-              <div className="bg-[#f8f5ed] px-5 py-5">
+            <section className="overflow-hidden rounded-[26px] border border-slate-700/70 bg-[#172438] shadow-xl shadow-black/10">
+              <div className="border-b border-slate-700/70 bg-[#1b2b42] px-5 py-5">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#df783b] shadow-sm">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-400/15 bg-cyan-400/10 text-cyan-300">
                     <Camera size={19} />
                   </div>
                   <div>
-                    <h2 className="font-extrabold text-[#34382d]">
+                    <h2 className="font-extrabold text-white">
                       Shop identity
                     </h2>
-                    <p className="mt-0.5 text-xs text-[#929184]">
+                    <p className="mt-0.5 text-xs text-slate-400">
                       Your shop logo
                     </p>
                   </div>
@@ -448,7 +450,7 @@ export default function ManageShop() {
               <div className="p-5">
                 <label
                   htmlFor="shop-logo"
-                  className="group flex min-h-52 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-[#e9dfd0] bg-[#fcfaf6] text-center transition hover:border-[#e78b50] hover:bg-[#fff8ef]"
+                  className="group flex min-h-52 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-600 bg-[#111d30] text-center transition hover:border-cyan-400/60 hover:bg-cyan-400/5"
                 >
                   {currentLogo ? (
                     <img
@@ -458,13 +460,13 @@ export default function ManageShop() {
                     />
                   ) : (
                     <>
-                      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#fff0df] text-[#df783b] transition group-hover:scale-105">
+                      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-cyan-400/15 bg-cyan-400/10 text-cyan-300 transition group-hover:scale-105">
                         <ImagePlus size={29} />
                       </div>
-                      <p className="mt-4 text-sm font-bold text-[#45483d]">
+                      <p className="mt-4 text-sm font-bold text-slate-200">
                         Upload shop logo
                       </p>
-                      <p className="mt-2 px-4 text-xs leading-5 text-[#9a998d]">
+                      <p className="mt-2 px-4 text-xs leading-5 text-slate-500">
                         Choose an image from your device
                       </p>
                     </>
@@ -480,36 +482,36 @@ export default function ManageShop() {
                 />
 
                 <div className="mt-4 flex items-center justify-between gap-2">
-                  <span className="text-xs text-[#969589]">
+                  <span className="text-xs text-slate-500">
                     JPG, PNG, WEBP · Max 5 MB
                   </span>
                   <label
                     htmlFor="shop-logo"
-                    className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#fff0df] px-3 py-2 text-xs font-bold text-[#d97538] transition hover:bg-[#ffe5cb]"
+                    className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-cyan-400/15 bg-cyan-400/10 px-3 py-2 text-xs font-bold text-cyan-300 transition hover:bg-cyan-400/20"
                   >
-                    <ImagePlus size={14} />
+                    <Upload size={14} />
                     {currentLogo ? 'Change' : 'Browse'}
                   </label>
                 </div>
 
                 {logoFile && (
-                  <p className="mt-3 break-all rounded-xl bg-[#f4f5ed] px-3 py-2 text-xs text-[#737b5b]">
+                  <p className="mt-3 break-all rounded-xl border border-teal-400/15 bg-teal-400/5 px-3 py-2 text-xs text-teal-300">
                     Selected: {logoFile.name}
                   </p>
                 )}
               </div>
             </section>
 
-            <section className="rounded-[26px] border border-[#e8eadf] bg-[#f3f5eb] p-5">
-              <div className="flex items-center gap-2 text-[#69764e]">
+            <section className="rounded-[26px] border border-teal-400/15 bg-gradient-to-br from-[#153a3b] to-[#172b3d] p-5">
+              <div className="flex items-center gap-2 text-teal-300">
                 <Sparkles size={17} />
                 <h3 className="text-sm font-extrabold">Profile tip</h3>
               </div>
-              <p className="mt-3 text-sm leading-6 text-[#747b65]">
+              <p className="mt-3 text-sm leading-6 text-slate-300">
                 Use a clear shop logo and accurate contact details. A complete
                 profile helps students recognize and connect with your shop.
               </p>
-              <div className="mt-4 flex items-center gap-2 border-t border-[#dfe4d2] pt-4 text-xs font-semibold text-[#77805f]">
+              <div className="mt-4 flex items-center gap-2 border-t border-white/10 pt-4 text-xs font-semibold text-teal-300">
                 <CheckCircle2 size={15} />
                 Make your shop easy to discover
               </div>
@@ -517,12 +519,12 @@ export default function ManageShop() {
           </aside>
         </div>
 
-        <div className="flex flex-col-reverse gap-4 rounded-[26px] border border-[#ece8df] bg-white p-5 shadow-sm shadow-[#373629]/[0.03] sm:flex-row sm:items-center sm:justify-between sm:px-7">
+        <div className="flex flex-col-reverse gap-4 rounded-[26px] border border-slate-700/70 bg-[#172438] p-5 shadow-xl shadow-black/10 sm:flex-row sm:items-center sm:justify-between sm:px-7">
           <div>
-            <p className="text-sm font-extrabold text-[#34382d]">
+            <p className="text-sm font-extrabold text-white">
               {shopId ? 'Ready to update your shop?' : 'Ready to launch your shop?'}
             </p>
-            <p className="mt-1 text-xs leading-5 text-[#99988c]">
+            <p className="mt-1 text-xs leading-5 text-slate-400">
               Your information will be saved to your shop profile.
             </p>
           </div>
@@ -530,7 +532,7 @@ export default function ManageShop() {
           <button
             type="submit"
             disabled={saving}
-            className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[#e97835] px-7 py-3 text-sm font-extrabold text-white shadow-lg shadow-orange-200/60 transition hover:-translate-y-0.5 hover:bg-[#d9672b] hover:shadow-orange-300/50 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-500 to-teal-500 px-7 py-3 text-sm font-extrabold text-[#071a27] shadow-lg shadow-cyan-500/20 transition hover:-translate-y-0.5 hover:from-cyan-400 hover:to-teal-400 hover:shadow-cyan-400/30 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
           >
             {saving ? (
               <LoaderCircle size={18} className="animate-spin" />
