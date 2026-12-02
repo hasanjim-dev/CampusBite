@@ -68,16 +68,16 @@ function formatTime(time) {
 
 function DetailItem({ icon: Icon, label, value }) {
   return (
-    <div className="flex items-start gap-4 rounded-2xl bg-white border border-gray-100 p-4">
-      <span className="w-11 h-11 rounded-xl bg-orange-50 flex items-center justify-center shrink-0">
-        <Icon size={20} className="text-orange-600" />
+    <div className="group flex items-start gap-4 rounded-2xl border border-white/[0.07] bg-[#0b1629] p-4 transition hover:border-cyan-400/20 hover:bg-[#101e34]">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-cyan-400/20 bg-cyan-400/10">
+        <Icon size={20} className="text-cyan-300" />
       </span>
 
       <div className="min-w-0">
-        <p className="text-xs font-bold uppercase tracking-wider text-gray-400">
+        <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
           {label}
         </p>
-        <p className="text-sm md:text-base font-bold text-gray-800 mt-1 break-words">
+        <p className="mt-1 break-words text-sm font-bold text-slate-200 md:text-base">
           {value}
         </p>
       </div>
@@ -87,45 +87,45 @@ function DetailItem({ icon: Icon, label, value }) {
 
 function ShopCard({ shop }) {
   return (
-    <div className="group bg-white border border-gray-100 rounded-3xl p-5 shadow-sm hover:shadow-xl hover:shadow-orange-900/5 hover:-translate-y-1 transition-all duration-300">
+    <div className="group rounded-3xl border border-white/[0.08] bg-[#111c30] p-5 shadow-lg shadow-black/10 transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/20 hover:shadow-xl hover:shadow-cyan-950/10">
       <div className="flex items-center gap-4">
         {shop.logo_url ? (
           <img
             src={getImageUrl(shop.logo_url)}
             alt={shop.name}
-            className="w-16 h-16 rounded-2xl object-cover border border-gray-100"
+            className="h-16 w-16 rounded-2xl border border-white/10 object-cover"
           />
         ) : (
-          <div className="w-16 h-16 rounded-2xl bg-orange-50 flex items-center justify-center shrink-0">
-            <Store size={27} className="text-orange-600" />
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-cyan-400/20 bg-cyan-400/10">
+            <Store size={27} className="text-cyan-300" />
           </div>
         )}
 
         <div className="min-w-0 flex-1">
-          <h3 className="font-extrabold text-gray-900 text-lg truncate group-hover:text-orange-600 transition-colors">
+          <h3 className="truncate text-lg font-extrabold text-white transition-colors group-hover:text-cyan-300">
             {shop.name}
           </h3>
 
-          <p className="flex items-center gap-1.5 text-sm text-gray-500 mt-1">
-            <MapPin size={14} className="text-orange-500 shrink-0" />
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-400">
+            <MapPin size={14} className="shrink-0 text-cyan-400" />
             <span className="truncate">
               {shop.location || 'Campus Shop'}
             </span>
           </p>
         </div>
 
-        <span className="w-9 h-9 rounded-full bg-gray-50 flex items-center justify-center shrink-0">
-          <ChevronRight size={18} className="text-gray-400" />
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] transition group-hover:border-cyan-400/20 group-hover:bg-cyan-400/10">
+          <ChevronRight size={18} className="text-slate-400 group-hover:text-cyan-300" />
         </span>
       </div>
 
       {shop.description && (
-        <p className="text-sm text-gray-500 leading-relaxed mt-5 pt-4 border-t border-gray-100 line-clamp-2">
+        <p className="mt-5 line-clamp-2 border-t border-white/[0.07] pt-4 text-sm leading-relaxed text-slate-400">
           {shop.description}
         </p>
       )}
 
-      <div className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-orange-600">
+      <div className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-emerald-300">
         <CheckCircle2 size={15} />
         Participating Shop
       </div>
@@ -135,18 +135,21 @@ function ShopCard({ shop }) {
 
 function EventDetailsSkeleton() {
   return (
-    <div className="max-w-6xl mx-auto pb-14 animate-pulse">
-      <div className="h-5 w-32 bg-gray-200 rounded mb-7" />
-      <div className="bg-white rounded-3xl overflow-hidden border border-gray-100">
-        <div className="h-64 md:h-96 bg-gray-200" />
-        <div className="p-7 md:p-10 space-y-5">
-          <div className="h-5 w-32 bg-gray-200 rounded-full" />
-          <div className="h-9 w-2/3 bg-gray-200 rounded-lg" />
-          <div className="h-4 w-full bg-gray-100 rounded" />
-          <div className="h-4 w-4/5 bg-gray-100 rounded" />
-          <div className="grid sm:grid-cols-2 gap-4 pt-5">
+    <div className="mx-auto max-w-6xl animate-pulse pb-14">
+      <div className="mb-7 h-5 w-32 rounded bg-white/10" />
+
+      <div className="overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111c30]">
+        <div className="h-64 bg-white/[0.06] md:h-96" />
+
+        <div className="space-y-5 p-7 md:p-10">
+          <div className="h-5 w-32 rounded-full bg-white/10" />
+          <div className="h-9 w-2/3 rounded-lg bg-white/10" />
+          <div className="h-4 w-full rounded bg-white/[0.06]" />
+          <div className="h-4 w-4/5 rounded bg-white/[0.06]" />
+
+          <div className="grid gap-4 pt-5 sm:grid-cols-2">
             {[1, 2, 3, 4].map(item => (
-              <div key={item} className="h-20 bg-gray-100 rounded-2xl" />
+              <div key={item} className="h-20 rounded-2xl bg-white/[0.06]" />
             ))}
           </div>
         </div>
@@ -213,7 +216,7 @@ export default function EventDetails() {
     }
   }, [isAdmin])
 
-  const handleAddShop = async (e) => {
+  const handleAddShop = async e => {
     e.preventDefault()
 
     if (!selectedShop) {
@@ -267,23 +270,23 @@ export default function EventDetails() {
 
   if (error || !event) {
     return (
-      <div className="max-w-6xl mx-auto py-20 px-4">
-        <div className="bg-white border border-gray-100 rounded-3xl px-6 py-16 text-center shadow-sm">
-          <span className="w-16 h-16 rounded-2xl bg-orange-50 flex items-center justify-center mx-auto mb-5">
-            <AlertCircle size={30} className="text-orange-600" />
+      <div className="mx-auto max-w-6xl px-4 py-20">
+        <div className="rounded-3xl border border-white/[0.08] bg-[#111c30] px-6 py-16 text-center shadow-xl">
+          <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-red-400/20 bg-red-400/10">
+            <AlertCircle size={30} className="text-red-300" />
           </span>
 
-          <h2 className="text-2xl font-extrabold text-gray-900">
+          <h2 className="text-2xl font-extrabold text-white">
             {error || 'Event Not Found'}
           </h2>
 
-          <p className="text-sm text-gray-500 mt-2">
+          <p className="mt-2 text-sm text-slate-400">
             We couldn't find the event you're looking for.
           </p>
 
           <button
             onClick={() => navigate('/events')}
-            className="mt-7 inline-flex items-center gap-2 rounded-xl bg-orange-600 hover:bg-orange-700 px-6 py-3 text-sm font-bold text-white transition"
+            className="mt-7 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 px-6 py-3 text-sm font-bold text-white transition hover:brightness-110"
           >
             <ArrowLeft size={17} />
             Back to Events
@@ -300,74 +303,76 @@ export default function EventDetails() {
   )
 
   return (
-    <div className="max-w-6xl mx-auto pb-14 px-1">
+    <div className="mx-auto max-w-6xl px-1 pb-14">
       <button
         onClick={() => navigate('/events')}
-        className="group inline-flex items-center gap-2 text-sm font-bold text-gray-500 hover:text-orange-600 mb-7 transition-colors"
+        className="group mb-7 inline-flex items-center gap-2 text-sm font-bold text-slate-400 transition-colors hover:text-cyan-300"
       >
-        <span className="w-9 h-9 rounded-xl bg-white border border-gray-200 flex items-center justify-center group-hover:border-orange-200 group-hover:bg-orange-50 transition">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-[#111c30] transition group-hover:border-cyan-400/20 group-hover:bg-cyan-400/10">
           <ArrowLeft size={17} />
         </span>
         Back to Events
       </button>
 
-      <article className="bg-white border border-gray-100 rounded-[2rem] overflow-hidden shadow-sm">
-        <div className="relative h-64 sm:h-80 md:h-[430px] bg-gradient-to-br from-orange-400 to-orange-700">
+      {/* Event hero and details */}
+      <article className="overflow-hidden rounded-[2rem] border border-white/[0.08] bg-[#111c30] shadow-2xl shadow-black/20">
+        <div className="relative h-64 bg-gradient-to-br from-[#123b52] via-[#12334b] to-[#172342] sm:h-80 md:h-[430px]">
           {event.image_url ? (
             <img
               src={getImageUrl(event.image_url)}
               alt={event.name}
-              className="w-full h-full object-cover"
+              className="h-full w-full object-cover"
             />
           ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center">
-              <CalendarDays size={85} className="text-white/80" />
-              <p className="text-white font-bold mt-4 text-lg">
+            <div className="flex h-full w-full flex-col items-center justify-center">
+              <CalendarDays size={85} className="text-cyan-200/70" />
+              <p className="mt-4 text-lg font-bold text-white">
                 CampusBite Event
               </p>
             </div>
           )}
 
-          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#07111f] via-[#07111f]/20 to-transparent" />
 
-          <div className="absolute top-5 left-5">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/95 backdrop-blur px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-orange-700 shadow">
+          <div className="absolute left-5 top-5">
+            <span className="inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-[#0b1728]/80 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-cyan-200 shadow-lg backdrop-blur-md">
               <Sparkles size={14} />
               Campus Event
             </span>
           </div>
 
-          <div className="absolute bottom-6 left-6 right-6 md:left-10 md:bottom-10">
-            <p className="text-sm font-bold text-orange-100 uppercase tracking-[0.2em] mb-3">
+          <div className="absolute bottom-6 left-6 right-6 md:bottom-10 md:left-10">
+            <p className="mb-3 text-sm font-bold uppercase tracking-[0.2em] text-cyan-200">
               CAMPUSBITE COMMUNITY
             </p>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-tight max-w-3xl">
+
+            <h1 className="max-w-3xl text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl md:text-5xl">
               {event.name}
             </h1>
           </div>
         </div>
 
         <div className="p-6 md:p-10">
-          <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
             <div className="max-w-3xl">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-orange-600 mb-4">
+              <div className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-300">
                 <CalendarCheck size={16} />
                 Event Overview
               </div>
 
-              <h2 className="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">
+              <h2 className="text-2xl font-extrabold tracking-tight text-white md:text-3xl">
                 About this event
               </h2>
 
-              <p className="mt-4 text-gray-600 leading-8 whitespace-pre-line text-sm md:text-base">
+              <p className="mt-4 whitespace-pre-line text-sm leading-8 text-slate-400 md:text-base">
                 {event.description || 'No description available.'}
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-3 shrink-0">
+            <div className="flex shrink-0 flex-wrap gap-3">
               <button
                 onClick={handleShare}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 px-5 py-3 text-sm font-bold text-gray-700 transition"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 py-3 text-sm font-bold text-slate-300 transition hover:border-cyan-400/30 hover:bg-cyan-400/10 hover:text-cyan-300"
               >
                 <Share2 size={17} />
                 Share Event
@@ -375,7 +380,7 @@ export default function EventDetails() {
 
               <button
                 onClick={() => navigate('/events')}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange-600 hover:bg-orange-700 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-orange-600/15 transition"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-cyan-950/30 transition hover:brightness-110"
               >
                 Explore Events
                 <ArrowLeft size={16} className="rotate-180" />
@@ -383,17 +388,18 @@ export default function EventDetails() {
             </div>
           </div>
 
+          {/* Event information */}
           <div className="mt-9">
-            <div className="flex items-center gap-2 mb-4">
-              <span className="w-8 h-8 rounded-lg bg-orange-50 flex items-center justify-center">
-                <CalendarDays size={17} className="text-orange-600" />
+            <div className="mb-4 flex items-center gap-2">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-400/20 bg-cyan-400/10">
+                <CalendarDays size={17} className="text-cyan-300" />
               </span>
-              <h3 className="font-extrabold text-gray-900">
+              <h3 className="font-extrabold text-white">
                 Event Information
               </h3>
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
               <DetailItem
                 icon={CalendarDays}
                 label="Event Date"
@@ -426,53 +432,55 @@ export default function EventDetails() {
         </div>
       </article>
 
+      {/* Participating shops */}
       <section className="mt-12">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
+        <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-600 mb-2">
+            <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-cyan-400">
               Event Partners
             </p>
 
-            <h2 className="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">
+            <h2 className="text-2xl font-extrabold tracking-tight text-white md:text-3xl">
               Participating Shops
             </h2>
 
-            <p className="text-sm text-gray-500 mt-2">
+            <p className="mt-2 text-sm text-slate-400">
               Discover the campus shops participating in this event.
             </p>
           </div>
 
-          <span className="inline-flex items-center gap-2 rounded-xl bg-orange-50 text-orange-700 px-4 py-2.5 text-sm font-bold w-fit">
+          <span className="inline-flex w-fit items-center gap-2 rounded-xl border border-cyan-400/20 bg-cyan-400/10 px-4 py-2.5 text-sm font-bold text-cyan-300">
             <Store size={17} />
             {event.shops?.length || 0} Shops
           </span>
         </div>
 
+        {/* Admin add shop */}
         {isAdmin && (
           <form
             onSubmit={handleAddShop}
-            className="bg-white border border-gray-100 rounded-3xl p-6 md:p-7 mb-7 shadow-sm"
+            className="mb-7 rounded-3xl border border-white/[0.08] bg-[#111c30] p-6 shadow-lg shadow-black/10 md:p-7"
           >
-            <div className="flex items-center gap-3 mb-5">
-              <span className="w-11 h-11 rounded-xl bg-orange-50 flex items-center justify-center">
-                <Building2 size={21} className="text-orange-600" />
+            <div className="mb-5 flex items-center gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-violet-400/20 bg-violet-400/10">
+                <Building2 size={21} className="text-violet-300" />
               </span>
 
               <div>
-                <h3 className="font-extrabold text-gray-900">
+                <h3 className="font-extrabold text-white">
                   Add a Participating Shop
                 </h3>
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="mt-1 text-xs text-slate-500">
                   Select a shop to include in this event.
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row">
               <select
                 value={selectedShop}
                 onChange={e => setSelectedShop(e.target.value)}
-                className="flex-1 min-w-0 border border-gray-200 bg-gray-50 rounded-xl px-4 py-3.5 text-sm text-gray-700 outline-none focus:border-orange-400 focus:ring-4 focus:ring-orange-500/10 transition"
+                className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#0b1629] px-4 py-3.5 text-sm text-slate-300 outline-none transition focus:border-cyan-400/50 focus:ring-4 focus:ring-cyan-400/10"
               >
                 <option value="">Select a shop</option>
 
@@ -486,7 +494,7 @@ export default function EventDetails() {
               <button
                 type="submit"
                 disabled={!selectedShop || addingShop}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange-600 hover:bg-orange-700 disabled:opacity-50 disabled:cursor-not-allowed text-white px-6 py-3.5 text-sm font-bold transition"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 px-6 py-3.5 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {addingShop ? (
                   <RefreshCw size={17} className="animate-spin" />
@@ -498,7 +506,7 @@ export default function EventDetails() {
             </div>
 
             {availableShops.length === 0 && (
-              <p className="text-sm text-gray-500 mt-4">
+              <p className="mt-4 text-sm text-slate-500">
                 No additional active shops available to add.
               </p>
             )}
@@ -506,22 +514,22 @@ export default function EventDetails() {
         )}
 
         {event.shops?.length > 0 ? (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {event.shops.map(shop => (
               <ShopCard key={shop.id} shop={shop} />
             ))}
           </div>
         ) : (
-          <div className="bg-white border border-gray-100 rounded-3xl py-16 px-6 text-center shadow-sm">
-            <span className="w-16 h-16 rounded-2xl bg-orange-50 flex items-center justify-center mx-auto mb-5">
-              <Store size={30} className="text-orange-500" />
+          <div className="rounded-3xl border border-white/[0.08] bg-[#111c30] px-6 py-16 text-center shadow-lg shadow-black/10">
+            <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-cyan-400/20 bg-cyan-400/10">
+              <Store size={30} className="text-cyan-300" />
             </span>
 
-            <h3 className="text-xl font-extrabold text-gray-900">
+            <h3 className="text-xl font-extrabold text-white">
               No participating shops yet
             </h3>
 
-            <p className="text-sm text-gray-500 mt-2 max-w-sm mx-auto">
+            <p className="mx-auto mt-2 max-w-sm text-sm text-slate-400">
               Participating campus shops will appear here once they are added to this event.
             </p>
           </div>
