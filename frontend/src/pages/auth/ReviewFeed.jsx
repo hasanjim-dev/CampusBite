@@ -107,23 +107,23 @@ function CommentItem({
   }
 
   return (
-    <div className="border-l-2 border-orange-100 pl-3 sm:pl-4">
-      <div className="rounded-2xl border border-gray-100 bg-gray-50/80 p-4">
+    <div className="border-l-2 border-teal-400/20 pl-3 sm:pl-4">
+      <div className="rounded-2xl border border-slate-700/70 bg-slate-800/70 p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="text-sm font-bold text-gray-900">
+              <p className="text-sm font-bold text-slate-100">
                 {comment.user_name}
               </p>
 
               {comment.is_shop_owner && (
-                <span className="rounded-full bg-orange-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-orange-700">
+                <span className="rounded-full bg-teal-500/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-teal-300">
                   Shop Owner
                 </span>
               )}
 
               {comment.is_edited === 1 && (
-                <span className="text-[11px] text-gray-400">
+                <span className="text-[11px] text-slate-500">
                   Edited
                 </span>
               )}
@@ -138,7 +138,7 @@ function CommentItem({
                   setEditText(comment.body)
                   setEditing(!editing)
                 }}
-                className="rounded-lg p-2 text-gray-400 transition hover:bg-orange-50 hover:text-orange-600"
+                className="rounded-lg p-2 text-slate-500 transition hover:bg-teal-500/10 hover:text-teal-300"
                 title="Edit comment"
               >
                 <Pencil size={14} />
@@ -147,7 +147,7 @@ function CommentItem({
               <button
                 type="button"
                 onClick={() => onDelete(comment.id)}
-                className="rounded-lg p-2 text-gray-400 transition hover:bg-red-50 hover:text-red-600"
+                className="rounded-lg p-2 text-slate-500 transition hover:bg-rose-500/10 hover:text-rose-400"
                 title="Delete comment"
               >
                 <Trash2 size={14} />
@@ -162,14 +162,14 @@ function CommentItem({
               value={editText}
               onChange={(event) => setEditText(event.target.value)}
               rows={3}
-              className="w-full resize-y rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-700 outline-none transition focus:border-orange-400 focus:ring-4 focus:ring-orange-100"
+              className="w-full resize-y rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm text-slate-300 outline-none transition focus:border-teal-400 focus:ring-4 focus:ring-teal-400/10"
             />
 
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={saveEdit}
-                className="rounded-xl bg-orange-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-orange-700"
+                className="rounded-xl bg-teal-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-teal-700"
               >
                 Save changes
               </button>
@@ -177,7 +177,7 @@ function CommentItem({
               <button
                 type="button"
                 onClick={() => setEditing(false)}
-                className="rounded-xl border border-gray-200 bg-white px-4 py-2 text-xs font-semibold text-gray-600 transition hover:bg-gray-100"
+                className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-300 transition hover:bg-slate-700/70"
               >
                 Cancel
               </button>
@@ -185,8 +185,8 @@ function CommentItem({
           </div>
         ) : (
           <p
-            className={`mt-2 whitespace-pre-wrap text-sm leading-7 text-gray-600 ${
-              comment.is_shop_owner ? 'font-semibold text-gray-800' : ''
+            className={`mt-2 whitespace-pre-wrap text-sm leading-7 text-slate-300 ${
+              comment.is_shop_owner ? 'font-semibold text-slate-200' : ''
             }`}
           >
             {comment.body}
@@ -203,7 +203,7 @@ function CommentItem({
               }
               setReplying(!replying)
             }}
-            className="mt-3 inline-flex items-center gap-1.5 rounded-lg text-xs font-bold text-orange-600 transition hover:text-orange-800"
+            className="mt-3 inline-flex items-center gap-1.5 rounded-lg text-xs font-bold text-teal-300 transition hover:text-teal-200"
           >
             <Reply size={14} />
             Reply
@@ -216,13 +216,13 @@ function CommentItem({
               value={replyText}
               onChange={(event) => setReplyText(event.target.value)}
               placeholder="Write a reply..."
-              className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-orange-400 focus:ring-4 focus:ring-orange-100"
+              className="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm outline-none transition focus:border-teal-400 focus:ring-4 focus:ring-teal-400/10"
             />
 
             <button
               type="submit"
               disabled={!replyText.trim()}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-600 text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-600 text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Send size={15} />
             </button>
@@ -301,28 +301,28 @@ function ReviewCard({
   const rating = Number(review.rating) || 0
 
   return (
-    <article className="group overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-orange-100 hover:shadow-xl hover:shadow-orange-900/5">
+    <article className="group overflow-hidden rounded-3xl border border-slate-700/70 bg-slate-900 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-teal-400/20 hover:shadow-xl hover:shadow-teal-900/5">
       <div className="p-5 sm:p-7">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-100 to-amber-100 text-base font-extrabold text-orange-700 ring-4 ring-orange-50">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-100 to-cyan-100 text-base font-extrabold text-teal-300 ring-4 ring-teal-50">
               {getInitials(name)}
             </div>
 
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="truncate text-sm font-bold text-gray-900 sm:text-base">
+                <h3 className="truncate text-sm font-bold text-slate-100 sm:text-base">
                   {name}
                 </h3>
 
                 {review.is_anonymous === 1 && (
-                  <span className="rounded-full bg-gray-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-gray-500">
+                  <span className="rounded-full bg-slate-700/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-400">
                     Anonymous
                   </span>
                 )}
               </div>
 
-              <p className="mt-1 flex items-center gap-1.5 text-xs text-gray-400">
+              <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
                 <Clock3 size={13} />
                 {formatTime(review.created_at)}
                 {review.is_edited === 1 && (
@@ -332,34 +332,34 @@ function ReviewCard({
             </div>
           </div>
 
-          <div className="hidden shrink-0 items-center gap-1 rounded-full bg-orange-50 px-3 py-1.5 text-xs font-bold text-orange-700 sm:inline-flex">
+          <div className="hidden shrink-0 items-center gap-1 rounded-full bg-teal-500/10 px-3 py-1.5 text-xs font-bold text-teal-300 sm:inline-flex">
             <Sparkles size={13} />
             Student Review
           </div>
         </div>
 
-        <div className="mt-6 rounded-2xl border border-orange-100/70 bg-gradient-to-r from-orange-50/80 to-amber-50/50 p-4 sm:p-5">
+        <div className="mt-6 rounded-2xl border border-teal-400/20/70 bg-gradient-to-r from-teal-500/10 via-slate-800/80 to-cyan-500/10 p-4 sm:p-5">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-orange-600 shadow-sm">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-teal-300 shadow-sm">
                   <Utensils size={17} />
                 </span>
 
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-extrabold text-gray-900 sm:text-base">
+                  <p className="truncate text-sm font-extrabold text-slate-100 sm:text-base">
                     {review.food_item_name}
                   </p>
 
-                  <p className="mt-1 flex items-center gap-1.5 text-xs text-gray-500">
-                    <MapPin size={13} className="shrink-0 text-orange-500" />
+                  <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-400">
+                    <MapPin size={13} className="shrink-0 text-teal-400" />
                     <span className="truncate">{review.shop_name}</span>
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2 self-start rounded-xl border border-white bg-white px-3 py-2 shadow-sm sm:self-auto">
+            <div className="flex shrink-0 items-center gap-2 self-start rounded-xl border border-slate-700/70 bg-slate-900 px-3 py-2 shadow-sm sm:self-auto">
               <div className="flex items-center gap-0.5">
                 {[1, 2, 3, 4, 5].map((number) => (
                   <Star
@@ -367,21 +367,21 @@ function ReviewCard({
                     size={15}
                     className={
                       number <= rating
-                        ? 'fill-amber-400 text-amber-400'
-                        : 'text-gray-200'
+                        ? 'fill-cyan-400 text-cyan-400'
+                        : 'text-slate-700'
                     }
                   />
                 ))}
               </div>
 
-              <span className="text-sm font-extrabold tabular-nums text-gray-800">
+              <span className="text-sm font-extrabold tabular-nums text-slate-200">
                 {rating.toFixed(1)}
               </span>
             </div>
           </div>
         </div>
 
-        <p className="mt-5 whitespace-pre-wrap text-sm leading-7 text-gray-600 sm:text-[15px]">
+        <p className="mt-5 whitespace-pre-wrap text-sm leading-7 text-slate-300 sm:text-[15px]">
           {review.body}
         </p>
 
@@ -396,7 +396,7 @@ function ReviewCard({
             {reviewImages.map((imageUrl, index) => (
               <div
                 key={`${review.id}-${index}`}
-                className="group/image relative overflow-hidden rounded-2xl bg-gray-100"
+                className="group/image relative overflow-hidden rounded-2xl bg-slate-700/70"
               >
                 <img
                   src={getImageUrl(imageUrl)}
@@ -419,14 +419,14 @@ function ReviewCard({
           </div>
         )}
 
-        <div className="mt-6 flex items-center justify-between border-t border-gray-100 pt-4">
+        <div className="mt-6 flex items-center justify-between border-t border-slate-700/70 pt-4">
           <button
             type="button"
             onClick={onLike}
             className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition ${
               liked
                 ? 'bg-rose-50 text-rose-600'
-                : 'text-gray-500 hover:bg-rose-50 hover:text-rose-600'
+                : 'text-slate-400 hover:bg-rose-50 hover:text-rose-600'
             }`}
           >
             <Heart
@@ -441,8 +441,8 @@ function ReviewCard({
             onClick={toggleComments}
             className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition ${
               showComments
-                ? 'bg-orange-50 text-orange-700'
-                : 'text-gray-500 hover:bg-orange-50 hover:text-orange-700'
+                ? 'bg-teal-500/10 text-teal-300'
+                : 'text-slate-400 hover:bg-teal-500/10 hover:text-teal-300'
             }`}
           >
             <MessageCircle size={19} />
@@ -451,18 +451,18 @@ function ReviewCard({
         </div>
 
         {showComments && (
-          <div className="mt-5 border-t border-gray-100 pt-5">
+          <div className="mt-5 border-t border-slate-700/70 pt-5">
             <div className="mb-5 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-500/10 text-teal-300">
                   <MessageSquare size={17} />
                 </span>
 
                 <div>
-                  <h4 className="text-sm font-extrabold text-gray-900">
+                  <h4 className="text-sm font-extrabold text-slate-100">
                     Community Discussion
                   </h4>
-                  <p className="text-xs text-gray-400">
+                  <p className="text-xs text-slate-500">
                     Share your thoughts
                   </p>
                 </div>
@@ -471,7 +471,7 @@ function ReviewCard({
               <button
                 type="button"
                 onClick={() => setShowComments(false)}
-                className="rounded-xl p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+                className="rounded-xl p-2 text-slate-500 transition hover:bg-slate-700/70 hover:text-slate-300"
                 title="Close comments"
               >
                 <X size={18} />
@@ -483,13 +483,13 @@ function ReviewCard({
                 value={commentText}
                 onChange={(event) => setCommentText(event.target.value)}
                 placeholder="Write something..."
-                className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm outline-none transition placeholder:text-gray-400 focus:border-orange-400 focus:bg-white focus:ring-4 focus:ring-orange-100"
+                className="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm outline-none transition placeholder:text-slate-500 focus:border-teal-400 focus:bg-slate-900 focus:ring-4 focus:ring-teal-400/10"
               />
 
               <button
                 type="submit"
                 disabled={!commentText.trim()}
-                className="flex shrink-0 items-center gap-2 rounded-xl bg-orange-600 px-4 py-3 text-sm font-bold text-white shadow-sm shadow-orange-600/20 transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex shrink-0 items-center gap-2 rounded-xl bg-teal-600 px-4 py-3 text-sm font-bold text-white shadow-sm shadow-teal-600/20 transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Send size={16} />
                 <span className="hidden sm:inline">Send</span>
@@ -497,7 +497,7 @@ function ReviewCard({
             </form>
 
             {!commentsLoaded ? (
-              <div className="flex items-center justify-center gap-2 rounded-2xl bg-gray-50 py-8 text-sm text-gray-400">
+              <div className="flex items-center justify-center gap-2 rounded-2xl bg-slate-800 py-8 text-sm text-slate-500">
                 <RefreshCw size={15} className="animate-spin" />
                 Loading comments...
               </div>
@@ -518,15 +518,15 @@ function ReviewCard({
                 ))}
               </div>
             ) : (
-              <div className="rounded-2xl border border-dashed border-gray-200 bg-gray-50/70 px-4 py-8 text-center">
+              <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-800/60 px-4 py-8 text-center">
                 <MessageCircle
                   size={25}
-                  className="mx-auto text-gray-300"
+                  className="mx-auto text-slate-600"
                 />
-                <p className="mt-2 text-sm font-bold text-gray-600">
+                <p className="mt-2 text-sm font-bold text-slate-300">
                   No comments yet
                 </p>
-                <p className="mt-1 text-xs text-gray-400">
+                <p className="mt-1 text-xs text-slate-500">
                   Be the first to join the conversation!
                 </p>
               </div>
@@ -540,25 +540,25 @@ function ReviewCard({
 
 function ReviewSkeleton() {
   return (
-    <div className="animate-pulse rounded-3xl border border-gray-100 bg-white p-5 sm:p-7">
+    <div className="animate-pulse rounded-3xl border border-slate-700/70 bg-slate-900 p-5 sm:p-7">
       <div className="flex items-center gap-3">
-        <div className="h-12 w-12 rounded-2xl bg-gray-100" />
+        <div className="h-12 w-12 rounded-2xl bg-slate-700/70" />
         <div className="flex-1 space-y-2">
-          <div className="h-3 w-32 rounded bg-gray-100" />
-          <div className="h-2.5 w-24 rounded bg-gray-100" />
+          <div className="h-3 w-32 rounded bg-slate-700/70" />
+          <div className="h-2.5 w-24 rounded bg-slate-700/70" />
         </div>
       </div>
 
-      <div className="mt-6 h-20 rounded-2xl bg-gray-100" />
+      <div className="mt-6 h-20 rounded-2xl bg-slate-700/70" />
       <div className="mt-5 space-y-2">
-        <div className="h-3 w-full rounded bg-gray-100" />
-        <div className="h-3 w-5/6 rounded bg-gray-100" />
-        <div className="h-3 w-2/3 rounded bg-gray-100" />
+        <div className="h-3 w-full rounded bg-slate-700/70" />
+        <div className="h-3 w-5/6 rounded bg-slate-700/70" />
+        <div className="h-3 w-2/3 rounded bg-slate-700/70" />
       </div>
 
-      <div className="mt-6 flex justify-between border-t border-gray-100 pt-4">
-        <div className="h-8 w-24 rounded-lg bg-gray-100" />
-        <div className="h-8 w-28 rounded-lg bg-gray-100" />
+      <div className="mt-6 flex justify-between border-t border-slate-700/70 pt-4">
+        <div className="h-8 w-24 rounded-lg bg-slate-700/70" />
+        <div className="h-8 w-28 rounded-lg bg-slate-700/70" />
       </div>
     </div>
   )
@@ -864,10 +864,10 @@ export default function ReviewFeed() {
   return (
     <div className="mx-auto max-w-6xl space-y-9 pb-12">
       {/* HERO SECTION */}
-      <section className="relative isolate overflow-hidden rounded-[2rem] bg-gradient-to-br from-orange-700 via-orange-600 to-amber-500 px-6 py-10 text-white shadow-2xl shadow-orange-900/20 sm:px-10 sm:py-14 lg:px-14">
-        <div className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full border-[40px] border-white/10" />
+      <section className="relative isolate overflow-hidden rounded-[2rem] bg-gradient-to-br from-slate-950 via-teal-950 to-slate-900 px-6 py-10 text-white shadow-2xl shadow-black/40 sm:px-10 sm:py-14 lg:px-14">
+        <div className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full border-[40px] border-slate-700/70/10" />
 
-        <div className="pointer-events-none absolute -bottom-36 right-1/4 h-72 w-72 rounded-full bg-amber-300/20 blur-2xl" />
+        <div className="pointer-events-none absolute -bottom-36 right-1/4 h-72 w-72 rounded-full bg-cyan-300/20 blur-2xl" />
 
         <div className="pointer-events-none absolute -left-20 -bottom-32 h-72 w-72 rounded-full bg-red-900/10 blur-3xl" />
 
@@ -876,7 +876,7 @@ export default function ReviewFeed() {
         </div>
 
         <div className="relative z-10 max-w-2xl">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-4 py-2 text-xs font-bold tracking-wide text-white backdrop-blur-sm">
+          <span className="inline-flex items-center gap-2 rounded-full border border-slate-700/70/25 bg-slate-900/15 px-4 py-2 text-xs font-bold tracking-wide text-white backdrop-blur-sm">
             <Sparkles size={14} />
             YOUR CAMPUS FOOD COMMUNITY
           </span>
@@ -887,7 +887,7 @@ export default function ReviewFeed() {
             Great stories.
           </h1>
 
-          <p className="mt-5 max-w-lg text-sm leading-7 text-orange-50 sm:text-base">
+          <p className="mt-5 max-w-lg text-sm leading-7 text-teal-50 sm:text-base">
             Discover what students are eating, explore honest food
             experiences and find your next favourite campus meal.
           </p>
@@ -896,20 +896,20 @@ export default function ReviewFeed() {
             <button
               type="button"
               onClick={handleCreateReview}
-              className="inline-flex items-center gap-2.5 rounded-xl bg-white px-5 py-3.5 text-sm font-extrabold text-orange-800 shadow-lg shadow-orange-950/15 transition hover:-translate-y-0.5 hover:bg-orange-50"
+              className="inline-flex items-center gap-2.5 rounded-xl bg-slate-900 px-5 py-3.5 text-sm font-extrabold text-teal-200 shadow-lg shadow-teal-950/15 transition hover:-translate-y-0.5 hover:bg-teal-500/10"
             >
               <Plus size={19} />
               Write a Review
             </button>
 
-            <div className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-3.5 text-sm font-semibold text-white backdrop-blur-sm">
+            <div className="inline-flex items-center gap-2 rounded-xl border border-slate-700/70/25 bg-slate-900/10 px-4 py-3.5 text-sm font-semibold text-white backdrop-blur-sm">
               <Heart size={17} />
               Real student experiences
             </div>
           </div>
         </div>
 
-        <div className="relative z-10 mt-9 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/20 pt-5 text-xs font-medium text-orange-50 sm:mt-11">
+        <div className="relative z-10 mt-9 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-slate-700/70/20 pt-5 text-xs font-medium text-teal-50 sm:mt-11">
           <span className="flex items-center gap-2">
             <Star size={14} className="fill-current" />
             Honest ratings
@@ -930,16 +930,16 @@ export default function ReviewFeed() {
       {/* REVIEWS HEADER */}
       <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
-          <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.18em] text-orange-700">
-            <span className="h-1.5 w-1.5 rounded-full bg-orange-600" />
+          <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.18em] text-teal-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-teal-600" />
             CampusBite Community
           </p>
 
-          <h2 className="mt-2 text-2xl font-black tracking-tight text-gray-900 sm:text-3xl">
+          <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-100 sm:text-3xl">
             Latest Food Reviews
           </h2>
 
-          <p className="mt-2 text-sm leading-6 text-gray-600">
+          <p className="mt-2 text-sm leading-6 text-slate-300">
             Discover what your campus community is talking about.
           </p>
         </div>
@@ -947,7 +947,7 @@ export default function ReviewFeed() {
         <div className="relative w-full sm:max-w-sm">
           <Search
             size={19}
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
           />
 
           <input
@@ -955,14 +955,14 @@ export default function ReviewFeed() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search food or shop..."
-            className="w-full rounded-2xl border border-gray-200 bg-white py-3.5 pl-11 pr-11 text-sm text-gray-700 shadow-sm outline-none transition placeholder:text-gray-400 hover:border-orange-200 focus:border-orange-400 focus:ring-4 focus:ring-orange-100"
+            className="w-full rounded-2xl border border-slate-700 bg-slate-900 py-3.5 pl-11 pr-11 text-sm text-slate-300 shadow-sm outline-none transition placeholder:text-slate-500 hover:border-teal-400/50 focus:border-teal-400 focus:ring-4 focus:ring-teal-400/10"
           />
 
           {search && (
             <button
               type="button"
               onClick={() => setSearch('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-700/70 hover:text-slate-300"
               title="Clear search"
             >
               <X size={16} />
@@ -979,23 +979,23 @@ export default function ReviewFeed() {
             <ReviewSkeleton />
           </>
         ) : error ? (
-          <div className="rounded-3xl border border-red-100 bg-white px-5 py-14 text-center shadow-sm">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-500">
+          <div className="rounded-3xl border border-rose-500/20 bg-slate-900 px-5 py-14 text-center shadow-sm">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-400">
               <RefreshCw size={24} />
             </div>
 
-            <h3 className="mt-4 text-lg font-extrabold text-gray-900">
+            <h3 className="mt-4 text-lg font-extrabold text-slate-100">
               Couldn't load reviews
             </h3>
 
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-500">
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-400">
               {error}
             </p>
 
             <button
               type="button"
               onClick={() => setRetryKey((value) => value + 1)}
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-orange-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-orange-700"
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-teal-700"
             >
               <RefreshCw size={16} />
               Try Again
@@ -1019,16 +1019,16 @@ export default function ReviewFeed() {
             />
           ))
         ) : (
-          <div className="rounded-3xl border border-dashed border-gray-200 bg-white px-5 py-16 text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-50 text-orange-500">
+          <div className="rounded-3xl border border-dashed border-slate-700 bg-slate-900 px-5 py-16 text-center">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-500/10 text-teal-400">
               <Search size={27} />
             </div>
 
-            <h3 className="mt-5 text-lg font-extrabold text-gray-900">
+            <h3 className="mt-5 text-lg font-extrabold text-slate-100">
               {search ? 'No reviews found' : 'No reviews yet'}
             </h3>
 
-            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-gray-500">
+            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-400">
               {search
                 ? 'We could not find any reviews matching your search. Try another food or shop name.'
                 : 'Be the first to share your campus food experience with the community.'}
@@ -1038,7 +1038,7 @@ export default function ReviewFeed() {
               <button
                 type="button"
                 onClick={() => setSearch('')}
-                className="mt-5 rounded-xl border border-gray-200 px-5 py-3 text-sm font-bold text-gray-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700"
+                className="mt-5 rounded-xl border border-slate-700 px-5 py-3 text-sm font-bold text-slate-300 transition hover:border-teal-400/50 hover:bg-teal-500/10 hover:text-teal-300"
               >
                 Clear Search
               </button>
@@ -1046,7 +1046,7 @@ export default function ReviewFeed() {
               <button
                 type="button"
                 onClick={handleCreateReview}
-                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-orange-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-orange-700"
+                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-teal-700"
               >
                 <Plus size={17} />
                 Write First Review
@@ -1057,36 +1057,37 @@ export default function ReviewFeed() {
       </section>
 
       {/* BOTTOM CALL TO ACTION */}
-      <section className="relative overflow-hidden rounded-3xl border border-orange-100 bg-gradient-to-r from-orange-50 via-white to-amber-50 p-6 sm:p-8">
-        <div className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-orange-100/60 blur-2xl" />
+      {/* BOTTOM CALL TO ACTION */}
+<section className="relative overflow-hidden rounded-3xl border border-teal-400/20 bg-gradient-to-r from-teal-950 via-slate-900 to-cyan-950 p-6 shadow-xl shadow-black/20 sm:p-8">
+  <div className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-teal-400/10 blur-2xl" />
 
-        <div className="relative flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
-          <div className="max-w-xl">
-            <div className="inline-flex items-center gap-2 rounded-full bg-orange-100 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-orange-700">
-              <Heart size={12} />
-              Share the experience
-            </div>
+  <div className="relative flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
+    <div className="max-w-xl">
+      <div className="inline-flex items-center gap-2 rounded-full border border-teal-400/20 bg-teal-400/10 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-teal-300">
+        <Heart size={12} />
+        Share the experience
+      </div>
 
-            <h3 className="mt-3 text-xl font-black tracking-tight text-gray-900 sm:text-2xl">
-              Tried something delicious?
-            </h3>
+      <h3 className="mt-3 text-xl font-black tracking-tight text-slate-100 sm:text-2xl">
+        Tried something delicious?
+      </h3>
 
-            <p className="mt-2 text-sm leading-6 text-gray-600">
-              Your review could help another student discover their next
-              favourite meal.
-            </p>
-          </div>
+      <p className="mt-2 text-sm leading-6 text-slate-400">
+        Your review could help another student discover their next
+        favourite meal.
+      </p>
+    </div>
 
-          <button
-            type="button"
-            onClick={handleCreateReview}
-            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-orange-600 px-5 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-orange-600/15 transition hover:-translate-y-0.5 hover:bg-orange-700"
-          >
-            Share Your Review
-            <ArrowRight size={17} />
-          </button>
-        </div>
-      </section>
+    <button
+      type="button"
+      onClick={handleCreateReview}
+      className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-teal-600 px-5 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-teal-600/15 transition hover:-translate-y-0.5 hover:bg-teal-500"
+    >
+      Share Your Review
+      <ArrowRight size={17} />
+    </button>
+  </div>
+</section>
     </div>
   )
 }
