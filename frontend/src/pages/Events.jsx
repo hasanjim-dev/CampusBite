@@ -74,17 +74,20 @@ function formatTime(time) {
   })
 }
 
+const inputClass =
+  'w-full rounded-xl border border-slate-700/80 bg-slate-950/70 px-4 py-3.5 text-sm text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-cyan-400 focus:ring-4 focus:ring-cyan-400/10'
+
 function SectionHeading({ eyebrow, title, description }) {
   return (
     <div className="mb-7">
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-600 mb-2">
+      <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-cyan-400">
         {eyebrow}
       </p>
-      <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-gray-900">
+      <h2 className="text-2xl font-extrabold tracking-tight text-white md:text-3xl">
         {title}
       </h2>
       {description && (
-        <p className="text-sm text-gray-500 mt-2">
+        <p className="mt-2 text-sm text-slate-400">
           {description}
         </p>
       )}
@@ -93,78 +96,86 @@ function SectionHeading({ eyebrow, title, description }) {
 }
 
 function EventCard({ event, isAdmin, onEdit, onDelete, onView }) {
+  const eventDate = event.event_date
+    ? new Date(`${String(event.event_date).split('T')[0]}T00:00:00`)
+    : null
+
   return (
-    <article className="group bg-white rounded-3xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-xl hover:shadow-orange-900/5 hover:-translate-y-1 transition-all duration-300">
-      <div className="relative h-56 overflow-hidden bg-orange-50">
+    <article className="group overflow-hidden rounded-3xl border border-slate-800/90 bg-slate-900/85 shadow-lg shadow-black/10 transition-all duration-300 hover:-translate-y-1 hover:border-cyan-500/40 hover:shadow-xl hover:shadow-cyan-950/20">
+      <div className="relative h-56 overflow-hidden bg-slate-800">
         {event.image_url ? (
           <img
             src={getImageUrl(event.image_url)}
             alt={event.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
           />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-orange-100 via-orange-50 to-amber-100">
-            <CalendarDays size={55} className="text-orange-400" />
-            <span className="text-sm font-semibold text-orange-500 mt-3">
+          <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-slate-800 via-slate-900 to-cyan-950">
+            <CalendarDays size={55} className="text-cyan-400/70" />
+            <span className="mt-3 text-sm font-semibold text-cyan-200/70">
               Campus Event
             </span>
           </div>
         )}
 
-        <div className="absolute top-4 left-4">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur px-3 py-1.5 text-xs font-bold text-orange-700 shadow-sm">
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/10 to-slate-950/20" />
+
+        <div className="absolute left-4 top-4">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/70 px-3 py-1.5 text-xs font-bold text-cyan-200 shadow-lg backdrop-blur-xl">
             <Sparkles size={13} />
             Campus Event
           </span>
         </div>
 
-        <div className="absolute bottom-4 left-4 rounded-2xl bg-white shadow-lg px-3 py-2 text-center min-w-[62px]">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-orange-600">
-            {event.event_date
-              ? new Date(`${String(event.event_date).split('T')[0]}T00:00:00`).toLocaleDateString('en-US', { month: 'short' })
+        <div className="absolute bottom-4 left-4 flex min-w-[68px] flex-col items-center rounded-2xl border border-white/10 bg-slate-950/85 px-3 py-2 text-center shadow-xl backdrop-blur-xl">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-400">
+            {eventDate
+              ? eventDate.toLocaleDateString('en-US', { month: 'short' })
               : 'DATE'}
           </p>
-          <p className="text-xl font-extrabold text-gray-900 leading-tight">
-            {event.event_date
-              ? new Date(`${String(event.event_date).split('T')[0]}T00:00:00`).getDate()
-              : '--'}
+          <p className="text-2xl font-black leading-tight text-white">
+            {eventDate ? eventDate.getDate() : '--'}
           </p>
+        </div>
+
+        <div className="absolute bottom-5 right-4 rounded-full border border-white/10 bg-slate-950/60 px-3 py-1.5 text-[11px] font-semibold text-slate-200 backdrop-blur-md">
+          Community
         </div>
       </div>
 
       <div className="p-5 md:p-6">
-        <h3 className="text-xl font-extrabold text-gray-900 leading-snug line-clamp-2 group-hover:text-orange-600 transition-colors">
+        <h3 className="line-clamp-2 text-xl font-extrabold leading-snug text-white transition-colors group-hover:text-cyan-300">
           {event.name}
         </h3>
 
-        <p className="text-sm text-gray-500 leading-relaxed mt-3 mb-5 line-clamp-2 min-h-10">
+        <p className="mb-5 mt-3 line-clamp-2 min-h-10 text-sm leading-relaxed text-slate-400">
           {event.description || 'Join us for this exciting campus event.'}
         </p>
 
-        <div className="space-y-3 border-t border-gray-100 pt-5">
-          <div className="flex items-center gap-3 text-sm text-gray-600">
-            <span className="w-9 h-9 rounded-xl bg-orange-50 flex items-center justify-center shrink-0">
-              <CalendarDays size={17} className="text-orange-600" />
+        <div className="space-y-3 border-t border-slate-800 pt-5">
+          <div className="flex items-center gap-3 text-sm">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-400/10 bg-cyan-400/10">
+              <CalendarDays size={17} className="text-cyan-400" />
             </span>
             <div>
-              <p className="text-[11px] text-gray-400 font-semibold uppercase tracking-wide">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                 Event date
               </p>
-              <p className="font-semibold text-gray-800">
+              <p className="font-semibold text-slate-200">
                 {formatDate(event.event_date)}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 text-sm text-gray-600">
-            <span className="w-9 h-9 rounded-xl bg-orange-50 flex items-center justify-center shrink-0">
-              <Clock size={17} className="text-orange-600" />
+          <div className="flex items-center gap-3 text-sm">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-violet-400/10 bg-violet-400/10">
+              <Clock size={17} className="text-violet-400" />
             </span>
             <div>
-              <p className="text-[11px] text-gray-400 font-semibold uppercase tracking-wide">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                 Event time
               </p>
-              <p className="font-semibold text-gray-800">
+              <p className="font-semibold text-slate-200">
                 {event.start_time
                   ? `${formatTime(event.start_time)}${event.end_time ? ` - ${formatTime(event.end_time)}` : ''}`
                   : 'Time not specified'}
@@ -172,15 +183,15 @@ function EventCard({ event, isAdmin, onEdit, onDelete, onView }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 text-sm text-gray-600">
-            <span className="w-9 h-9 rounded-xl bg-orange-50 flex items-center justify-center shrink-0">
-              <MapPin size={17} className="text-orange-600" />
+          <div className="flex items-center gap-3 text-sm">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-400/10 bg-emerald-400/10">
+              <MapPin size={17} className="text-emerald-400" />
             </span>
             <div className="min-w-0">
-              <p className="text-[11px] text-gray-400 font-semibold uppercase tracking-wide">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                 Location
               </p>
-              <p className="font-semibold text-gray-800 truncate">
+              <p className="truncate font-semibold text-slate-200">
                 {event.location || 'Location not specified'}
               </p>
             </div>
@@ -188,10 +199,10 @@ function EventCard({ event, isAdmin, onEdit, onDelete, onView }) {
         </div>
 
         {isAdmin && (
-          <div className="grid grid-cols-2 gap-3 mt-6">
+          <div className="mt-6 grid grid-cols-2 gap-3">
             <button
               onClick={() => onEdit(event)}
-              className="flex items-center justify-center gap-2 rounded-xl border border-blue-100 bg-blue-50 text-blue-700 py-3 text-sm font-bold hover:bg-blue-100 transition-colors"
+              className="flex items-center justify-center gap-2 rounded-xl border border-blue-400/20 bg-blue-500/10 py-3 text-sm font-bold text-blue-300 transition hover:border-blue-400/40 hover:bg-blue-500/20"
             >
               <Pencil size={15} />
               Edit
@@ -199,7 +210,7 @@ function EventCard({ event, isAdmin, onEdit, onDelete, onView }) {
 
             <button
               onClick={() => onDelete(event)}
-              className="flex items-center justify-center gap-2 rounded-xl border border-red-100 bg-red-50 text-red-600 py-3 text-sm font-bold hover:bg-red-100 transition-colors"
+              className="flex items-center justify-center gap-2 rounded-xl border border-rose-400/20 bg-rose-500/10 py-3 text-sm font-bold text-rose-300 transition hover:border-rose-400/40 hover:bg-rose-500/20"
             >
               <Trash2 size={15} />
               Delete
@@ -209,7 +220,7 @@ function EventCard({ event, isAdmin, onEdit, onDelete, onView }) {
 
         <button
           onClick={() => onView(event)}
-          className="w-full mt-5 flex items-center justify-center gap-2 rounded-xl bg-gray-900 hover:bg-orange-600 text-white py-3.5 font-bold text-sm transition-all duration-200"
+          className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-950/20 transition hover:from-cyan-400 hover:to-teal-400"
         >
           Explore Event
           <ArrowRight size={17} />
@@ -221,18 +232,18 @@ function EventCard({ event, isAdmin, onEdit, onDelete, onView }) {
 
 function EventSkeleton() {
   return (
-    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {[1, 2, 3].map(item => (
         <div
           key={item}
-          className="bg-white rounded-3xl border border-gray-100 overflow-hidden animate-pulse"
+          className="overflow-hidden rounded-3xl border border-slate-800 bg-slate-900 animate-pulse"
         >
-          <div className="h-56 bg-gray-100" />
-          <div className="p-6 space-y-4">
-            <div className="h-5 bg-gray-100 rounded-lg w-3/4" />
-            <div className="h-3 bg-gray-100 rounded-lg w-full" />
-            <div className="h-3 bg-gray-100 rounded-lg w-2/3" />
-            <div className="h-12 bg-gray-100 rounded-xl mt-6" />
+          <div className="h-56 bg-slate-800" />
+          <div className="space-y-4 p-6">
+            <div className="h-5 w-3/4 rounded-lg bg-slate-800" />
+            <div className="h-3 w-full rounded-lg bg-slate-800" />
+            <div className="h-3 w-2/3 rounded-lg bg-slate-800" />
+            <div className="mt-6 h-12 rounded-xl bg-slate-800" />
           </div>
         </div>
       ))}
@@ -447,35 +458,36 @@ export default function Events() {
   })
 
   return (
-    <div className="max-w-7xl mx-auto pb-14 px-1">
-      <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-orange-500 via-orange-600 to-orange-700 px-7 py-10 md:px-12 md:py-14 mb-10 shadow-xl shadow-orange-600/10">
-        <div className="absolute -right-16 -top-20 w-72 h-72 rounded-full border-[35px] border-white/10" />
-        <div className="absolute right-24 -bottom-32 w-64 h-64 rounded-full bg-white/5" />
+    <div className="mx-auto max-w-7xl px-1 pb-14">
+      <section className="relative mb-10 overflow-hidden rounded-[2rem] border border-slate-700/50 bg-gradient-to-br from-slate-900 via-slate-900 to-cyan-950 px-7 py-10 shadow-2xl shadow-black/20 md:px-12 md:py-14">
+        <div className="pointer-events-none absolute -right-16 -top-20 h-72 w-72 rounded-full border-[35px] border-cyan-400/10" />
+        <div className="pointer-events-none absolute -bottom-32 right-24 h-64 w-64 rounded-full bg-teal-400/10 blur-3xl" />
+        <div className="pointer-events-none absolute -left-20 bottom-0 h-48 w-48 rounded-full bg-violet-500/10 blur-3xl" />
 
         <div className="relative z-10 max-w-2xl">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/20 px-4 py-2 text-xs font-bold tracking-wider text-orange-50 mb-6">
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-400/10 px-4 py-2 text-xs font-bold tracking-wider text-cyan-200">
             <Sparkles size={14} />
             CAMPUSBITE COMMUNITY
           </div>
 
-          <h1 className="text-4xl md:text-5xl font-black text-white tracking-tight leading-tight">
+          <h1 className="text-4xl font-black leading-tight tracking-tight text-white md:text-5xl">
             Campus Events
-            <span className="block text-orange-100">
+            <span className="block bg-gradient-to-r from-cyan-300 to-teal-300 bg-clip-text text-transparent">
               Make memories together.
             </span>
           </h1>
 
-          <p className="text-orange-50/90 text-sm md:text-base leading-relaxed mt-5 max-w-xl">
+          <p className="mt-5 max-w-xl text-sm leading-relaxed text-slate-300 md:text-base">
             Discover food festivals, competitions and exciting events happening around your campus. Find your next campus experience.
           </p>
 
-          <div className="flex flex-wrap gap-3 mt-8">
-            <div className="flex items-center gap-2 rounded-xl bg-white/15 border border-white/20 px-4 py-3 text-white text-sm font-semibold">
-              <CalendarCheck size={18} />
+          <div className="mt-8 flex flex-wrap gap-3">
+            <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-slate-100 backdrop-blur">
+              <CalendarCheck size={18} className="text-cyan-300" />
               {events.length} Events
             </div>
-            <div className="flex items-center gap-2 rounded-xl bg-white/15 border border-white/20 px-4 py-3 text-white text-sm font-semibold">
-              <MapPin size={18} />
+            <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-slate-100 backdrop-blur">
+              <MapPin size={18} className="text-teal-300" />
               Campus Community
             </div>
           </div>
@@ -483,7 +495,7 @@ export default function Events() {
       </section>
 
       {isAdmin && (
-        <div className="flex justify-end mb-6">
+        <div className="mb-6 flex justify-end">
           <button
             onClick={() => {
               if (showForm) {
@@ -491,7 +503,7 @@ export default function Events() {
               }
               setShowForm(!showForm)
             }}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white px-5 py-3.5 font-bold shadow-lg shadow-orange-600/15 transition-all"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 px-5 py-3.5 font-bold text-slate-950 shadow-lg shadow-cyan-950/20 transition hover:from-cyan-400 hover:to-teal-400"
           >
             {showForm ? <X size={18} /> : <Plus size={18} />}
             {showForm ? 'Close Form' : 'Create Event'}
@@ -502,31 +514,31 @@ export default function Events() {
       {isAdmin && showForm && (
         <form
           onSubmit={handleCreateEvent}
-          className="bg-white border border-gray-100 rounded-3xl p-6 md:p-8 mb-10 shadow-xl shadow-gray-900/5"
+          className="mb-10 rounded-3xl border border-slate-800 bg-slate-900/90 p-6 shadow-2xl shadow-black/20 md:p-8"
         >
-          <div className="flex items-start justify-between gap-4 mb-7">
+          <div className="mb-7 flex items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-orange-600 mb-2">
+              <p className="mb-2 text-xs font-bold uppercase tracking-widest text-cyan-400">
                 Event Management
               </p>
-              <h2 className="text-2xl font-extrabold text-gray-900">
+              <h2 className="text-2xl font-extrabold text-white">
                 {editingEventId ? 'Edit Event' : 'Create New Event'}
               </h2>
-              <p className="text-sm text-gray-500 mt-2">
+              <p className="mt-2 text-sm text-slate-400">
                 {editingEventId
                   ? 'Update the event information below.'
                   : 'Share an exciting new event with your campus community.'}
               </p>
             </div>
 
-            <span className="hidden sm:flex w-12 h-12 rounded-2xl bg-orange-50 items-center justify-center">
-              <CalendarDays size={23} className="text-orange-600" />
+            <span className="hidden h-12 w-12 items-center justify-center rounded-2xl border border-cyan-400/10 bg-cyan-400/10 sm:flex">
+              <CalendarDays size={23} className="text-cyan-400" />
             </span>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-5">
+          <div className="grid gap-5 md:grid-cols-2">
             <div>
-              <label className="block text-sm font-bold text-gray-700 mb-2">
+              <label className="mb-2 block text-sm font-bold text-slate-300">
                 Event Name *
               </label>
               <input
@@ -537,12 +549,12 @@ export default function Events() {
                 maxLength={150}
                 required
                 placeholder="Enter event name"
-                className="w-full border border-gray-200 rounded-xl px-4 py-3.5 text-sm outline-none focus:border-orange-400 focus:ring-4 focus:ring-orange-500/10 transition"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-bold text-gray-700 mb-2">
+              <label className="mb-2 block text-sm font-bold text-slate-300">
                 Event Date *
               </label>
               <input
@@ -551,12 +563,12 @@ export default function Events() {
                 value={formData.event_date}
                 onChange={handleInputChange}
                 required
-                className="w-full border border-gray-200 rounded-xl px-4 py-3.5 text-sm outline-none focus:border-orange-400 focus:ring-4 focus:ring-orange-500/10 transition"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-bold text-gray-700 mb-2">
+              <label className="mb-2 block text-sm font-bold text-slate-300">
                 Start Time
               </label>
               <input
@@ -564,12 +576,12 @@ export default function Events() {
                 name="start_time"
                 value={formData.start_time}
                 onChange={handleInputChange}
-                className="w-full border border-gray-200 rounded-xl px-4 py-3.5 text-sm outline-none focus:border-orange-400 focus:ring-4 focus:ring-orange-500/10 transition"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-bold text-gray-700 mb-2">
+              <label className="mb-2 block text-sm font-bold text-slate-300">
                 End Time
               </label>
               <input
@@ -578,12 +590,12 @@ export default function Events() {
                 value={formData.end_time}
                 onChange={handleInputChange}
                 min={formData.start_time || undefined}
-                className="w-full border border-gray-200 rounded-xl px-4 py-3.5 text-sm outline-none focus:border-orange-400 focus:ring-4 focus:ring-orange-500/10 transition"
+                className={inputClass}
               />
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-sm font-bold text-gray-700 mb-2">
+              <label className="mb-2 block text-sm font-bold text-slate-300">
                 Location
               </label>
               <input
@@ -593,12 +605,12 @@ export default function Events() {
                 onChange={handleInputChange}
                 maxLength={255}
                 placeholder="Enter event location"
-                className="w-full border border-gray-200 rounded-xl px-4 py-3.5 text-sm outline-none focus:border-orange-400 focus:ring-4 focus:ring-orange-500/10 transition"
+                className={inputClass}
               />
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-sm font-bold text-gray-700 mb-2">
+              <label className="mb-2 block text-sm font-bold text-slate-300">
                 Description
               </label>
               <textarea
@@ -607,24 +619,24 @@ export default function Events() {
                 onChange={handleInputChange}
                 rows={4}
                 placeholder="Describe the event and what participants can expect..."
-                className="w-full border border-gray-200 rounded-xl px-4 py-3.5 text-sm outline-none resize-y focus:border-orange-400 focus:ring-4 focus:ring-orange-500/10 transition"
+                className={`${inputClass} resize-y`}
               />
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-sm font-bold text-gray-700 mb-2">
+              <label className="mb-2 block text-sm font-bold text-slate-300">
                 Event Image
               </label>
 
-              <label className="flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-orange-200 bg-orange-50/50 px-5 py-8 text-center cursor-pointer hover:bg-orange-50 hover:border-orange-400 transition">
-                <span className="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center">
-                  <Upload size={22} className="text-orange-600" />
+              <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-slate-700 bg-slate-950/50 px-5 py-8 text-center transition hover:border-cyan-400/60 hover:bg-cyan-400/5">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-cyan-400/10 bg-cyan-400/10">
+                  <Upload size={22} className="text-cyan-400" />
                 </span>
                 <span>
-                  <span className="block text-sm font-bold text-gray-800">
+                  <span className="block text-sm font-bold text-slate-200">
                     Click to upload event image
                   </span>
-                  <span className="block text-xs text-gray-500 mt-1">
+                  <span className="mt-1 block text-xs text-slate-500">
                     JPG, JPEG, PNG or WEBP · Maximum 5 MB
                   </span>
                 </span>
@@ -637,13 +649,13 @@ export default function Events() {
               </label>
 
               {imagePreview && (
-                <div className="relative mt-4 max-w-lg overflow-hidden rounded-2xl border border-gray-200">
+                <div className="relative mt-4 max-w-lg overflow-hidden rounded-2xl border border-slate-700">
                   <img
                     src={imagePreview}
                     alt="Event preview"
-                    className="w-full h-56 object-cover"
+                    className="h-56 w-full object-cover"
                   />
-                  <span className="absolute top-3 left-3 bg-white/95 rounded-full px-3 py-1.5 text-xs font-bold text-gray-700 shadow">
+                  <span className="absolute left-3 top-3 rounded-full border border-white/10 bg-slate-950/85 px-3 py-1.5 text-xs font-bold text-slate-200 shadow backdrop-blur">
                     Image Preview
                   </span>
                 </div>
@@ -651,11 +663,11 @@ export default function Events() {
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-3 mt-8 pt-6 border-t border-gray-100">
+          <div className="mt-8 flex flex-wrap gap-3 border-t border-slate-800 pt-6">
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange-600 hover:bg-orange-700 disabled:opacity-60 text-white px-7 py-3.5 font-bold shadow-lg shadow-orange-600/15 transition"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 px-7 py-3.5 font-bold text-slate-950 shadow-lg shadow-cyan-950/20 transition hover:from-cyan-400 hover:to-teal-400 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting ? (
                 <RefreshCw size={17} className="animate-spin" />
@@ -675,7 +687,7 @@ export default function Events() {
                 resetForm()
                 setShowForm(false)
               }}
-              className="rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-3.5 font-bold transition"
+              className="rounded-xl border border-slate-700 bg-slate-800 px-6 py-3.5 font-bold text-slate-300 transition hover:bg-slate-700"
             >
               Cancel
             </button>
@@ -683,16 +695,16 @@ export default function Events() {
         </form>
       )}
 
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-8">
+      <div className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">
         <SectionHeading
           eyebrow="Explore & Discover"
           title="Upcoming Events"
           description="Find something exciting happening in your campus community."
         />
 
-        <div className="relative w-full md:w-80 md:mb-7">
+        <div className="relative mb-7 w-full md:w-80">
           <Search
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
             size={19}
           />
           <input
@@ -700,19 +712,24 @@ export default function Events() {
             placeholder="Search events..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="w-full pl-11 pr-4 py-3.5 bg-white border border-gray-200 rounded-xl text-sm outline-none focus:border-orange-400 focus:ring-4 focus:ring-orange-500/10 transition shadow-sm"
+            className="w-full rounded-xl border border-slate-700 bg-slate-900/80 py-3.5 pl-11 pr-4 text-sm text-white outline-none shadow-sm transition placeholder:text-slate-500 focus:border-cyan-400 focus:ring-4 focus:ring-cyan-400/10"
           />
         </div>
       </div>
 
-      <div className="flex items-center justify-between mb-6">
-        <p className="text-sm text-gray-500">
-          Showing <span className="font-bold text-gray-900">{filteredEvents.length}</span> events
+      <div className="mb-6 flex items-center justify-between">
+        <p className="text-sm text-slate-400">
+          Showing{' '}
+          <span className="font-bold text-white">
+            {filteredEvents.length}
+          </span>{' '}
+          events
         </p>
+
         {search && (
           <button
             onClick={() => setSearch('')}
-            className="text-sm font-bold text-orange-600 hover:text-orange-700"
+            className="text-sm font-bold text-cyan-400 transition hover:text-cyan-300"
           >
             Clear search
           </button>
@@ -722,24 +739,24 @@ export default function Events() {
       {loading ? (
         <EventSkeleton />
       ) : error ? (
-        <div className="bg-white border border-red-100 rounded-3xl px-6 py-16 text-center shadow-sm">
-          <span className="w-14 h-14 rounded-2xl bg-red-50 flex items-center justify-center mx-auto mb-4">
-            <AlertCircle size={27} className="text-red-500" />
+        <div className="rounded-3xl border border-rose-500/20 bg-slate-900 px-6 py-16 text-center shadow-sm">
+          <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-rose-400/10 bg-rose-400/10">
+            <AlertCircle size={27} className="text-rose-400" />
           </span>
-          <h3 className="text-lg font-extrabold text-gray-900">
+          <h3 className="text-lg font-extrabold text-white">
             Unable to load events
           </h3>
-          <p className="text-sm text-gray-500 mt-2">{error}</p>
+          <p className="mt-2 text-sm text-slate-400">{error}</p>
           <button
             onClick={fetchEvents}
-            className="mt-6 inline-flex items-center gap-2 bg-orange-600 hover:bg-orange-700 text-white px-5 py-3 rounded-xl text-sm font-bold transition"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-5 py-3 text-sm font-bold text-slate-950 transition hover:bg-cyan-400"
           >
             <RefreshCw size={16} />
             Try Again
           </button>
         </div>
       ) : filteredEvents.length > 0 ? (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filteredEvents.map(event => (
             <EventCard
               key={event.id}
@@ -752,18 +769,18 @@ export default function Events() {
           ))}
         </div>
       ) : (
-        <div className="bg-white border border-gray-100 rounded-3xl px-6 py-20 text-center shadow-sm">
-          <span className="w-16 h-16 rounded-2xl bg-orange-50 flex items-center justify-center mx-auto mb-5">
+        <div className="rounded-3xl border border-slate-800 bg-slate-900/80 px-6 py-20 text-center shadow-sm">
+          <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-cyan-400/10 bg-cyan-400/10">
             {search ? (
-              <Search size={29} className="text-orange-500" />
+              <Search size={29} className="text-cyan-400" />
             ) : (
-              <ImageIcon size={29} className="text-orange-500" />
+              <ImageIcon size={29} className="text-cyan-400" />
             )}
           </span>
-          <h3 className="text-xl font-extrabold text-gray-900">
+          <h3 className="text-xl font-extrabold text-white">
             {search ? 'No matching events' : 'No events available yet'}
           </h3>
-          <p className="text-sm text-gray-500 mt-2 max-w-sm mx-auto">
+          <p className="mx-auto mt-2 max-w-sm text-sm text-slate-400">
             {search
               ? 'Try searching with another event name, location or keyword.'
               : 'There are no events to show right now. Check back later for exciting campus activities.'}
@@ -771,7 +788,7 @@ export default function Events() {
           {search && (
             <button
               onClick={() => setSearch('')}
-              className="mt-6 text-sm font-bold text-orange-600 hover:text-orange-700"
+              className="mt-6 text-sm font-bold text-cyan-400 transition hover:text-cyan-300"
             >
               Clear search
             </button>
