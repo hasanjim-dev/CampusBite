@@ -1,4 +1,5 @@
-﻿import ComplaintList from '../../components/common/ComplaintList'
+﻿
+import ComplaintList from '../../components/common/ComplaintList'
 
 export default function AdminComplaints() {
   return (
