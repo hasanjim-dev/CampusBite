@@ -34,7 +34,7 @@ const notificationIcons = {
 const notificationStyles = {
   like: 'bg-rose-500/10 text-rose-400 ring-rose-400/20',
   comment: 'bg-sky-500/10 text-sky-400 ring-sky-400/20',
-  shop: 'bg-orange-500/10 text-orange-400 ring-orange-400/20',
+  shop: 'bg-teal-500/10 text-teal-400 ring-teal-400/20',
   event: 'bg-violet-500/10 text-violet-400 ring-violet-400/20',
   review: 'bg-emerald-500/10 text-emerald-400 ring-emerald-400/20',
   announcement: 'bg-amber-500/10 text-amber-400 ring-amber-400/20',
@@ -124,10 +124,12 @@ export default function Notifications() {
 
       setUnreadCount((current) => Math.max(0, current - 1))
       toast.success('Notification marked as read.')
+      return true
     } catch (error) {
       toast.error(
         error.response?.data?.message || 'Failed to update notification.'
       )
+      return false
     } finally {
       setProcessing(null)
     }
@@ -189,7 +191,8 @@ export default function Notifications() {
 
   const handleNotificationClick = async (item) => {
     if (!item.read) {
-      await markAsRead(item.id)
+      const success = await markAsRead(item.id)
+      if (!success) return
     }
 
     if (item.related_type && item.related_id) {
@@ -226,6 +229,7 @@ export default function Notifications() {
 
             <h1 className="mt-5 text-3xl font-black tracking-tight text-white sm:text-4xl">
               Your Notifications
+              <span className="text-cyan-400">.</span>
             </h1>
 
             <p className="mt-3 max-w-md text-sm leading-7 text-slate-300 sm:text-base">
@@ -234,7 +238,7 @@ export default function Notifications() {
           </div>
 
           <div className="flex items-center gap-4 self-start rounded-2xl border border-white/10 bg-white/[0.07] p-5 backdrop-blur-md sm:self-auto">
-            <div className="rounded-xl bg-cyan-400/15 p-3 text-cyan-300">
+            <div className="rounded-xl border border-cyan-300/10 bg-cyan-400/15 p-3 text-cyan-300">
               <BellRing size={27} />
             </div>
             <div>
@@ -338,7 +342,7 @@ export default function Notifications() {
       <section className="space-y-3">
         {loading ? (
           <div className="flex flex-col items-center justify-center rounded-3xl border border-white/[0.08] bg-[#111e30] py-20 shadow-lg">
-            <div className="rounded-2xl bg-cyan-400/10 p-4 text-cyan-400">
+            <div className="rounded-2xl border border-cyan-400/10 bg-cyan-400/10 p-4 text-cyan-400">
               <LoaderCircle size={34} className="animate-spin" />
             </div>
             <p className="mt-4 text-sm font-semibold text-slate-400">
