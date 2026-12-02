@@ -7,7 +7,7 @@ export default function PublicLayout() {
     <div className="min-h-screen bg-transparent">
       <Navbar />
 
-      <main className="relative mx-auto min-h-[calc(100vh-80px)] max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <main className="relative mx-auto min-h-screen w-full px-4 py-6 sm:px-6 lg:ml-[270px] lg:w-[calc(100%-270px)] lg:px-7 lg:py-7 xl:px-9">
         <Outlet />
       </main>
     </div>

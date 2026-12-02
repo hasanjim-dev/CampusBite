@@ -45,8 +45,8 @@ function ShopCard({
   const [imageFailed, setImageFailed] = useState(false)
 
   return (
-    <article className="group overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-orange-100 hover:shadow-xl hover:shadow-orange-950/5">
-      <div className="relative h-56 overflow-hidden bg-gradient-to-br from-orange-100 via-amber-50 to-orange-50">
+    <article className="group overflow-hidden rounded-3xl border border-slate-700/70 bg-[#172438] shadow-lg shadow-black/10 transition-all duration-300 hover:-translate-y-1.5 hover:border-teal-400/40 hover:shadow-xl hover:shadow-teal-950/20">
+      <div className="relative h-56 overflow-hidden bg-gradient-to-br from-[#1b3048] via-[#14243a] to-[#101b2d]">
         {shop.logo_url && !imageFailed ? (
           <img
             src={getImageUrl(shop.logo_url)}
@@ -56,20 +56,20 @@ function ShopCard({
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-3">
-            <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-white/80 text-orange-400 shadow-sm">
+            <div className="flex h-20 w-20 items-center justify-center rounded-3xl border border-teal-400/10 bg-teal-400/10 text-teal-300 shadow-xl">
               <Store size={38} strokeWidth={1.5} />
             </div>
-            <span className="text-sm font-semibold text-orange-700/60">
+            <span className="text-sm font-semibold text-teal-300/70">
               CampusBite Shop
             </span>
           </div>
         )}
 
-        <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#071421]/90 via-transparent to-black/20" />
 
         <div className="absolute left-4 top-4">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/90 px-3 py-1.5 text-xs font-bold text-gray-700 shadow-sm backdrop-blur-md">
-            <Sparkles size={13} className="text-orange-500" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-400/20 bg-[#0b1424]/85 px-3 py-1.5 text-xs font-bold text-teal-200 shadow-lg backdrop-blur-md">
+            <Sparkles size={13} />
             Campus Shop
           </span>
         </div>
@@ -81,7 +81,7 @@ function ShopCard({
             disabled={favoriteLoading}
             title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
             aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-            className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-gray-500 shadow-lg backdrop-blur transition hover:scale-110 hover:text-amber-500 disabled:cursor-not-allowed disabled:opacity-50"
+            className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#0b1424]/90 text-slate-300 shadow-lg backdrop-blur transition hover:scale-110 hover:border-rose-400/30 hover:text-rose-400 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {favoriteLoading ? (
               <RefreshCw size={17} className="animate-spin" />
@@ -90,8 +90,8 @@ function ShopCard({
                 size={19}
                 className={
                   isFavorite
-                    ? 'fill-amber-400 text-amber-500'
-                    : 'text-gray-500'
+                    ? 'fill-rose-400 text-rose-400'
+                    : 'text-slate-300'
                 }
               />
             )}
@@ -106,30 +106,30 @@ function ShopCard({
       </div>
 
       <div className="p-5 sm:p-6">
-        <p className="mb-5 min-h-[48px] text-sm leading-6 text-gray-500">
+        <p className="mb-5 min-h-[48px] text-sm leading-6 text-slate-400">
           {shop.description || 'Discover this campus shop on CampusBite.'}
         </p>
 
-        <div className="space-y-3 border-t border-gray-100 pt-4">
-          <div className="flex items-start gap-3 text-sm text-gray-500">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
+        <div className="space-y-3 border-t border-slate-700/70 pt-4">
+          <div className="flex items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-400/10 text-teal-300">
               <MapPin size={16} />
             </div>
-            <div className="min-w-0 pt-1">
-              <p className="text-xs font-medium text-gray-400">Location</p>
-              <p className="mt-0.5 line-clamp-1 font-medium text-gray-700">
+            <div className="min-w-0 pt-0.5">
+              <p className="text-xs font-medium text-slate-500">Location</p>
+              <p className="mt-1 line-clamp-1 text-sm font-medium text-slate-300">
                 {shop.location || 'Location not provided'}
               </p>
             </div>
           </div>
 
-          <div className="flex items-start gap-3 text-sm text-gray-500">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+          <div className="flex items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cyan-400/10 text-cyan-300">
               <Clock size={16} />
             </div>
-            <div className="min-w-0 pt-1">
-              <p className="text-xs font-medium text-gray-400">Opening Hours</p>
-              <p className="mt-0.5 line-clamp-1 font-medium text-gray-700">
+            <div className="min-w-0 pt-0.5">
+              <p className="text-xs font-medium text-slate-500">Opening Hours</p>
+              <p className="mt-1 line-clamp-1 text-sm font-medium text-slate-300">
                 {shop.opening_hours || 'Opening hours not provided'}
               </p>
             </div>
@@ -139,7 +139,7 @@ function ShopCard({
         <button
           type="button"
           onClick={() => navigate(`/shops/${shop.id}`)}
-          className="mt-6 flex w-full items-center justify-between rounded-xl bg-gray-900 px-5 py-3.5 text-sm font-semibold text-white transition duration-300 hover:bg-orange-600"
+          className="mt-6 flex w-full items-center justify-between rounded-xl border border-teal-400/20 bg-teal-400/5 px-5 py-3.5 text-sm font-semibold text-teal-200 transition duration-300 hover:border-teal-400/40 hover:bg-teal-500 hover:text-[#071421]"
         >
           <span className="flex items-center gap-2">
             Explore Shop
@@ -154,13 +154,13 @@ function ShopCard({
 
 function ShopSkeleton() {
   return (
-    <div className="overflow-hidden rounded-3xl border border-gray-100 bg-white">
-      <div className="h-56 animate-pulse bg-gray-100" />
+    <div className="overflow-hidden rounded-3xl border border-slate-700/70 bg-[#172438]">
+      <div className="h-56 animate-pulse bg-slate-800" />
       <div className="space-y-4 p-6">
-        <div className="h-5 w-2/3 animate-pulse rounded-lg bg-gray-100" />
-        <div className="h-4 w-full animate-pulse rounded-lg bg-gray-100" />
-        <div className="h-4 w-4/5 animate-pulse rounded-lg bg-gray-100" />
-        <div className="h-12 animate-pulse rounded-xl bg-gray-100" />
+        <div className="h-5 w-2/3 animate-pulse rounded-lg bg-slate-800" />
+        <div className="h-4 w-full animate-pulse rounded-lg bg-slate-800" />
+        <div className="h-4 w-4/5 animate-pulse rounded-lg bg-slate-800" />
+        <div className="h-12 animate-pulse rounded-xl bg-slate-800" />
       </div>
     </div>
   )
@@ -176,29 +176,29 @@ export default function Shops() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    const fetchShops = async () => {
-      try {
-        setLoading(true)
-        setError('')
+  const fetchShops = async () => {
+    try {
+      setLoading(true)
+      setError('')
 
-        const response = await api.get('/shops')
+      const response = await api.get('/shops')
 
-        if (response.data.success) {
-          setShops(response.data.shops || [])
-        } else {
-          setError(response.data.message || 'Failed to load shops.')
-        }
-      } catch (err) {
-        setError(
-          err.response?.data?.message ||
-          'Unable to load shops. Please check your connection.'
-        )
-      } finally {
-        setLoading(false)
+      if (response.data.success) {
+        setShops(response.data.shops || [])
+      } else {
+        setError(response.data.message || 'Failed to load shops.')
       }
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          'Unable to load shops. Please check your connection.',
+      )
+    } finally {
+      setLoading(false)
     }
+  }
 
+  useEffect(() => {
     fetchShops()
   }, [])
 
@@ -211,16 +211,15 @@ export default function Shops() {
     const fetchFavoriteShops = async () => {
       try {
         const response = await api.get('/favorites/shops')
-
-        const favoriteIds = (response.data.data || []).map(
-          (shop) => Number(shop.id)
+        const favoriteIds = (response.data.data || []).map((shop) =>
+          Number(shop.id),
         )
 
         setFavoriteShopIds(new Set(favoriteIds))
       } catch (error) {
         toast.error(
           error.response?.data?.message ||
-          'Failed to load favorite shops.'
+            'Failed to load favorite shops.',
         )
       }
     }
@@ -233,9 +232,7 @@ export default function Shops() {
     const isFavorite = favoriteShopIds.has(id)
 
     try {
-      setFavoriteLoadingIds((current) =>
-        new Set([...current, id])
-      )
+      setFavoriteLoadingIds((current) => new Set([...current, id]))
 
       if (isFavorite) {
         await api.delete(`/favorites/shops/${id}`)
@@ -250,16 +247,12 @@ export default function Shops() {
       } else {
         await api.post(`/favorites/shops/${id}`)
 
-        setFavoriteShopIds((current) =>
-          new Set([...current, id])
-        )
-
+        setFavoriteShopIds((current) => new Set([...current, id]))
         toast.success('Shop added to favorites.')
       }
     } catch (error) {
       toast.error(
-        error.response?.data?.message ||
-        'Failed to update favorites.'
+        error.response?.data?.message || 'Failed to update favorites.',
       )
     } finally {
       setFavoriteLoadingIds((current) => {
@@ -273,53 +266,52 @@ export default function Shops() {
   const filteredShops = useMemo(() => {
     const keyword = search.toLowerCase().trim()
 
-    return shops.filter((shop) => {
-      return (
+    return shops.filter(
+      (shop) =>
         shop.name?.toLowerCase().includes(keyword) ||
         shop.description?.toLowerCase().includes(keyword) ||
-        shop.location?.toLowerCase().includes(keyword)
-      )
-    })
+        shop.location?.toLowerCase().includes(keyword),
+    )
   }, [shops, search])
 
   return (
-    <div className="space-y-10 pb-12">
-      <section className="relative isolate overflow-hidden rounded-[2rem] bg-gray-950 px-6 py-12 text-white shadow-xl shadow-orange-950/10 sm:px-10 sm:py-16 lg:px-14 lg:py-20">
-        <div className="absolute inset-0 -z-10 bg-gradient-to-br from-gray-950 via-gray-900 to-orange-950" />
+    <div className="space-y-8 pb-12">
+      <section className="relative isolate overflow-hidden rounded-[2rem] border border-slate-700/60 bg-[#111f33] px-6 py-12 text-slate-100 shadow-2xl shadow-black/20 sm:px-10 sm:py-16 lg:px-14 lg:py-20">
+        <div className="absolute inset-0 -z-10 bg-gradient-to-br from-[#192e46] via-[#12243a] to-[#101b30]" />
 
-        <div className="absolute -right-24 -top-32 -z-10 h-96 w-96 rounded-full border-[45px] border-orange-500/10" />
-        <div className="absolute -bottom-40 right-1/4 -z-10 h-80 w-80 rounded-full bg-orange-500/10 blur-3xl" />
-        <div className="absolute right-10 top-10 -z-10 hidden h-20 w-20 rounded-full bg-amber-400/10 blur-xl sm:block" />
+        <div className="absolute -right-24 -top-32 -z-10 h-96 w-96 rounded-full border-[45px] border-teal-400/10" />
+        <div className="absolute -bottom-40 right-1/4 -z-10 h-80 w-80 rounded-full bg-cyan-400/10 blur-3xl" />
+        <div className="absolute right-10 top-10 -z-10 hidden h-20 w-20 rounded-full bg-teal-400/10 blur-xl sm:block" />
 
         <div className="relative z-10 max-w-2xl">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-orange-400/30 bg-orange-500/10 px-4 py-2 text-xs font-bold tracking-wider text-orange-300">
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-teal-400/20 bg-teal-400/10 px-4 py-2 text-xs font-bold tracking-wider text-teal-300">
             <Sparkles size={15} />
             THE CAMPUS FOOD EXPERIENCE
           </div>
 
           <h1 className="text-4xl font-extrabold leading-[1.12] tracking-tight sm:text-5xl lg:text-6xl">
             Find your next
-            <span className="block text-orange-400">
+            <span className="block bg-gradient-to-r from-teal-300 to-cyan-300 bg-clip-text text-transparent">
               favorite food spot.
             </span>
           </h1>
 
-          <p className="mt-6 max-w-xl text-sm leading-7 text-gray-300 sm:text-base sm:leading-8">
+          <p className="mt-6 max-w-xl text-sm leading-7 text-slate-300 sm:text-base sm:leading-8">
             From quick bites to delicious meals, discover campus shops,
             explore their food and find places loved by fellow students.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3 text-sm text-gray-300">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 backdrop-blur">
-              <Store size={16} className="text-orange-400" />
+          <div className="mt-8 flex flex-wrap items-center gap-3 text-sm text-slate-300">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#0b1424]/40 px-4 py-2 backdrop-blur">
+              <Store size={16} className="text-teal-300" />
               Campus Shops
             </span>
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 backdrop-blur">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#0b1424]/40 px-4 py-2 backdrop-blur">
               <Heart size={16} className="text-rose-400" />
               Student Favorites
             </span>
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 backdrop-blur">
-              <UtensilsCrossed size={16} className="text-amber-400" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#0b1424]/40 px-4 py-2 backdrop-blur">
+              <UtensilsCrossed size={16} className="text-cyan-300" />
               Food Discovery
             </span>
           </div>
@@ -327,7 +319,11 @@ export default function Shops() {
 
         <div className="pointer-events-none absolute bottom-0 right-0 hidden h-64 w-64 translate-x-1/4 translate-y-1/4 items-center justify-center rounded-full border border-white/10 lg:flex">
           <div className="flex h-44 w-44 items-center justify-center rounded-full border border-white/10">
-            <UtensilsCrossed size={76} strokeWidth={0.8} className="text-orange-400/40" />
+            <UtensilsCrossed
+              size={76}
+              strokeWidth={0.8}
+              className="text-teal-300/40"
+            />
           </div>
         </div>
       </section>
@@ -335,22 +331,23 @@ export default function Shops() {
       <section className="space-y-5">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-600">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-teal-300">
               Discover Something Delicious
             </p>
-            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl">
+            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
               Explore Campus Shops
             </h2>
-            <p className="mt-2 text-sm leading-6 text-gray-500">
+            <p className="mt-2 text-sm leading-6 text-slate-400">
               Find your favorite places to eat, drink and enjoy.
             </p>
           </div>
 
           {!loading && !error && (
-            <div className="inline-flex w-fit items-center gap-2 rounded-xl border border-orange-100 bg-orange-50 px-4 py-2.5">
-              <Store size={17} className="text-orange-600" />
-              <span className="text-sm font-bold text-orange-700">
-                {filteredShops.length} {filteredShops.length === 1 ? 'Shop' : 'Shops'}
+            <div className="inline-flex w-fit items-center gap-2 rounded-xl border border-teal-400/20 bg-teal-400/10 px-4 py-2.5">
+              <Store size={17} className="text-teal-300" />
+              <span className="text-sm font-bold text-teal-200">
+                {filteredShops.length}{' '}
+                {filteredShops.length === 1 ? 'Shop' : 'Shops'}
               </span>
             </div>
           )}
@@ -358,15 +355,15 @@ export default function Shops() {
 
         <div className="relative">
           <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-5">
-            <Search size={20} className="text-gray-400" />
+            <Search size={20} className="text-slate-500" />
           </div>
 
           <input
             type="text"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search by shop name, food or location..."
-            className="w-full rounded-2xl border border-gray-200 bg-white py-4 pl-14 pr-14 text-sm text-gray-800 shadow-sm outline-none transition placeholder:text-gray-400 focus:border-orange-400 focus:ring-4 focus:ring-orange-100"
+            placeholder="Search by shop name or location..."
+            className="w-full rounded-2xl border border-slate-700/80 bg-[#172438] py-4 pl-14 pr-14 text-sm text-slate-200 shadow-lg shadow-black/10 outline-none transition placeholder:text-slate-500 focus:border-teal-400 focus:ring-4 focus:ring-teal-400/10"
           />
 
           {search && (
@@ -374,7 +371,7 @@ export default function Shops() {
               type="button"
               onClick={() => setSearch('')}
               aria-label="Clear search"
-              className="absolute right-4 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-gray-100 text-gray-500 transition hover:bg-orange-100 hover:text-orange-600"
+              className="absolute right-4 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-slate-800 text-slate-400 transition hover:bg-teal-400/10 hover:text-teal-300"
             >
               <X size={16} />
             </button>
@@ -384,33 +381,33 @@ export default function Shops() {
 
       <section>
         {loading ? (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {[1, 2, 3, 4, 5, 6].map((item) => (
               <ShopSkeleton key={item} />
             ))}
           </div>
         ) : error ? (
-          <div className="rounded-3xl border border-red-100 bg-white px-5 py-16 text-center shadow-sm">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50 text-red-500">
+          <div className="rounded-3xl border border-red-400/20 bg-[#172438] px-5 py-16 text-center shadow-xl shadow-black/10">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-red-400/10 text-red-400">
               <RefreshCw size={28} />
             </div>
-            <h3 className="mt-5 text-lg font-bold text-gray-900">
+            <h3 className="mt-5 text-lg font-bold text-white">
               Unable to load shops
             </h3>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-500">
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-400">
               {error}
             </p>
             <button
               type="button"
-              onClick={() => window.location.reload()}
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-orange-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-700"
+              onClick={fetchShops}
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-400 to-cyan-400 px-5 py-3 text-sm font-bold text-[#071421] transition hover:brightness-110"
             >
               <RefreshCw size={16} />
               Try Again
             </button>
           </div>
         ) : filteredShops.length > 0 ? (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {filteredShops.map((shop) => (
               <ShopCard
                 key={shop.id}
@@ -423,8 +420,8 @@ export default function Shops() {
             ))}
           </div>
         ) : (
-          <div className="rounded-3xl border border-dashed border-gray-300 bg-white px-5 py-16 text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-50 text-orange-400">
+          <div className="rounded-3xl border border-dashed border-slate-700 bg-[#172438]/70 px-5 py-16 text-center">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-400/10 text-teal-300">
               {shops.length === 0 ? (
                 <Store size={30} />
               ) : (
@@ -432,11 +429,11 @@ export default function Shops() {
               )}
             </div>
 
-            <h3 className="mt-5 text-xl font-bold text-gray-900">
+            <h3 className="mt-5 text-xl font-bold text-white">
               {shops.length === 0 ? 'No shops available yet' : 'No shops found'}
             </h3>
 
-            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-gray-500">
+            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-400">
               {shops.length === 0
                 ? 'There are currently no active shops. Please check back later.'
                 : 'We could not find any shops matching your search. Try a different keyword.'}
@@ -446,7 +443,7 @@ export default function Shops() {
               <button
                 type="button"
                 onClick={() => setSearch('')}
-                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-orange-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-700"
+                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-400 to-cyan-400 px-5 py-3 text-sm font-bold text-[#071421] transition hover:brightness-110"
               >
                 <X size={16} />
                 Clear Search
@@ -457,17 +454,17 @@ export default function Shops() {
       </section>
 
       {!loading && !error && shops.length > 0 && (
-        <section className="relative overflow-hidden rounded-3xl border border-orange-100 bg-gradient-to-r from-orange-50 via-white to-amber-50 p-6 sm:p-8">
+        <section className="relative overflow-hidden rounded-3xl border border-teal-400/20 bg-gradient-to-r from-[#153a3d] via-[#172438] to-[#123047] p-6 shadow-xl shadow-black/10 sm:p-8">
           <div className="relative z-10 flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
             <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-orange-100 text-orange-600">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-400/10 text-teal-300">
                 <UtensilsCrossed size={23} />
               </div>
               <div>
-                <h3 className="text-lg font-extrabold text-gray-900">
+                <h3 className="text-lg font-extrabold text-white">
                   Found your favorite spot?
                 </h3>
-                <p className="mt-1 max-w-lg text-sm leading-6 text-gray-600">
+                <p className="mt-1 max-w-lg text-sm leading-6 text-slate-400">
                   Explore a shop, check out its food and share your experience
                   with the CampusBite community.
                 </p>
@@ -477,13 +474,13 @@ export default function Shops() {
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-gray-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-600"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-[#0b1424]/70 px-5 py-3 text-sm font-semibold text-slate-100 transition hover:border-teal-400/30 hover:bg-teal-500 hover:text-[#071421]"
             >
               Explore Shops
               <ArrowRight size={17} />
             </button>
           </div>
-          <div className="pointer-events-none absolute -right-10 -top-20 h-48 w-48 rounded-full bg-orange-200/30 blur-3xl" />
+          <div className="pointer-events-none absolute -right-10 -top-20 h-48 w-48 rounded-full bg-teal-400/10 blur-3xl" />
         </section>
       )}
     </div>

@@ -1,11 +1,13 @@
+
 import { Outlet } from 'react-router-dom'
 import Navbar from '../components/common/Navbar'
 
 export default function AdminLayout() {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-transparent">
       <Navbar />
-      <main className="max-w-6xl mx-auto px-4 py-6">
+
+      <main className="relative mx-auto min-h-screen w-full px-4 py-6 sm:px-6 lg:ml-[270px] lg:w-[calc(100%-270px)] lg:px-7 lg:py-7 xl:px-9">
         <Outlet />
       </main>
     </div>

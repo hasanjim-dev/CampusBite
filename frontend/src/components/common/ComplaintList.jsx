@@ -1,4 +1,4 @@
-
+﻿
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -15,6 +15,9 @@ import {
   ChevronRight,
   Eye,
   Sparkles,
+  Mail,
+  User,
+  FileText,
   Pencil,
   Reply,
   Send,
@@ -51,7 +54,7 @@ function getAttachmentUrl(url) {
   return new URL(url, `${API_ORIGIN}/`).href
 }
 
-function ComplaintCommentItem({ comment, onRefresh, navigate }) {
+function ComplaintCommentItem({ comment, onRefresh }) {
   const [replyText, setReplyText] = useState('')
   const [showReply, setShowReply] = useState(false)
   const [editing, setEditing] = useState(false)
@@ -64,10 +67,12 @@ function ComplaintCommentItem({ comment, onRefresh, navigate }) {
 
     try {
       setBusy(true)
+
       await api.post(`/complaints/${comment.complaint_id}/comments`, {
         body: replyText.trim(),
         parent_comment_id: comment.id,
       })
+
       setReplyText('')
       setShowReply(false)
       await onRefresh()
@@ -85,9 +90,11 @@ function ComplaintCommentItem({ comment, onRefresh, navigate }) {
 
     try {
       setBusy(true)
+
       await api.put(`/complaints/comments/${comment.id}`, {
         body: editText.trim(),
       })
+
       setEditing(false)
       await onRefresh()
       toast.success('Comment updated.')
@@ -103,6 +110,7 @@ function ComplaintCommentItem({ comment, onRefresh, navigate }) {
 
     try {
       setBusy(true)
+
       await api.delete(`/complaints/comments/${comment.id}`)
       await onRefresh()
       toast.success('Comment deleted.')
@@ -115,16 +123,19 @@ function ComplaintCommentItem({ comment, onRefresh, navigate }) {
 
   return (
     <div className="space-y-3">
-      <div className="rounded-xl bg-gray-50 p-3">
+      <div className="rounded-xl border border-white/[0.06] bg-slate-900/70 p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs font-bold text-gray-800">
+          <p className="text-xs font-bold text-slate-200">
             {comment.user_name || 'User'}
+
             {comment.is_edited ? (
-              <span className="ml-2 font-normal text-gray-400">(edited)</span>
+              <span className="ml-2 font-normal text-slate-500">
+                (edited)
+              </span>
             ) : null}
           </p>
 
-          <span className="text-[11px] text-gray-400">
+          <span className="text-[11px] text-slate-500">
             {comment.created_at
               ? new Date(comment.created_at).toLocaleString()
               : ''}
@@ -138,39 +149,41 @@ function ComplaintCommentItem({ comment, onRefresh, navigate }) {
               onChange={(event) => setEditText(event.target.value)}
               maxLength={5000}
               rows={2}
-              className="w-full rounded-lg border border-gray-200 bg-white p-2 text-sm outline-none focus:border-orange-400"
+              className="w-full rounded-lg border border-white/10 bg-[#0d1727] p-2 text-sm text-slate-200 outline-none transition placeholder:text-slate-500 focus:border-teal-400/50"
             />
+
             <div className="flex gap-2">
               <button
                 type="submit"
                 disabled={busy || !editText.trim()}
-                className="rounded-lg bg-orange-600 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50"
+                className="rounded-lg bg-teal-500 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-teal-400 disabled:opacity-50"
               >
                 Save
               </button>
+
               <button
                 type="button"
                 onClick={() => {
                   setEditing(false)
                   setEditText(comment.body || '')
                 }}
-                className="rounded-lg bg-gray-200 px-3 py-1.5 text-xs font-bold text-gray-700"
+                className="rounded-lg border border-white/10 bg-white/[0.05] px-3 py-1.5 text-xs font-bold text-slate-300 transition hover:bg-white/10"
               >
                 Cancel
               </button>
             </div>
           </form>
         ) : (
-          <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-gray-700">
+          <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-300">
             {comment.body}
           </p>
         )}
 
-        <div className="mt-2 flex flex-wrap items-center gap-3">
+        <div className="mt-3 flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={() => setShowReply((value) => !value)}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-orange-600"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400 transition hover:text-teal-300"
           >
             <Reply size={13} />
             Reply
@@ -184,16 +197,17 @@ function ComplaintCommentItem({ comment, onRefresh, navigate }) {
                   setEditing(true)
                   setEditText(comment.body || '')
                 }}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-orange-600"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400 transition hover:text-teal-300"
               >
                 <Pencil size={13} />
                 Edit
               </button>
+
               <button
                 type="button"
                 onClick={handleDelete}
                 disabled={busy}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-red-600"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400 transition hover:text-rose-400 disabled:opacity-50"
               >
                 <Trash2 size={13} />
                 Delete
@@ -209,12 +223,13 @@ function ComplaintCommentItem({ comment, onRefresh, navigate }) {
               onChange={(event) => setReplyText(event.target.value)}
               maxLength={5000}
               placeholder="Write a reply..."
-              className="min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-orange-400"
+              className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#0d1727] px-3 py-2 text-sm text-slate-200 outline-none transition placeholder:text-slate-500 focus:border-teal-400/50"
             />
+
             <button
               type="submit"
               disabled={busy || !replyText.trim()}
-              className="rounded-lg bg-orange-600 px-3 text-white disabled:opacity-50"
+              className="rounded-lg bg-teal-500 px-3 text-white transition hover:bg-teal-400 disabled:opacity-50"
               aria-label="Send reply"
             >
               <Send size={15} />
@@ -224,13 +239,12 @@ function ComplaintCommentItem({ comment, onRefresh, navigate }) {
       </div>
 
       {comment.replies?.length > 0 && (
-        <div className="ml-4 space-y-3 border-l-2 border-orange-100 pl-3 sm:ml-6">
+        <div className="ml-4 space-y-3 border-l-2 border-teal-400/20 pl-3 sm:ml-6">
           {comment.replies.map((reply) => (
             <ComplaintCommentItem
               key={reply.id}
               comment={reply}
               onRefresh={onRefresh}
-              navigate={navigate}
             />
           ))}
         </div>
@@ -238,6 +252,7 @@ function ComplaintCommentItem({ comment, onRefresh, navigate }) {
     </div>
   )
 }
+
 function ComplaintCard({
   complaint,
   adminMode,
@@ -261,10 +276,15 @@ function ComplaintCard({
   const [showComments, setShowComments] = useState(false)
   const [commentsLoading, setCommentsLoading] = useState(false)
   const [submittingComment, setSubmittingComment] = useState(false)
+
   const loadComments = useCallback(async () => {
     try {
       setCommentsLoading(true)
-      const response = await api.get(`/complaints/${complaint.id}/comments`)
+
+      const response = await api.get(
+        `/complaints/${complaint.id}/comments`
+      )
+
       setComments(response.data.comments || [])
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to load comments.')
@@ -281,6 +301,7 @@ function ComplaintCard({
     api.get(`/complaints/${complaint.id}/reaction`)
       .then((response) => {
         if (!active) return
+
         setIsLiked(Boolean(response.data.is_liked))
         setLikeCount(Number(response.data.like_count) || 0)
       })
@@ -298,7 +319,10 @@ function ComplaintCard({
     }
 
     try {
-      const response = await api.post(`/complaints/${complaint.id}/reaction`)
+      const response = await api.post(
+        `/complaints/${complaint.id}/reaction`
+      )
+
       setIsLiked(Boolean(response.data.is_liked))
       setLikeCount(Number(response.data.like_count) || 0)
     } catch (err) {
@@ -318,10 +342,12 @@ function ComplaintCard({
 
     try {
       setSubmittingComment(true)
+
       await api.post(`/complaints/${complaint.id}/comments`, {
         body: commentText.trim(),
         parent_comment_id: null,
       })
+
       setCommentText('')
       await loadComments()
       toast.success('Comment added.')
@@ -361,24 +387,26 @@ function ComplaintCard({
   const imageCount = imageAttachments.length
 
   return (
-    <article className="group overflow-hidden rounded-3xl border border-gray-200/80 bg-white shadow-sm transition duration-300 hover:border-orange-200 hover:shadow-xl">
+    <article className="group overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111c2e] shadow-xl shadow-black/10 transition duration-300 hover:border-teal-400/25 hover:shadow-2xl hover:shadow-teal-950/20">
       <div className="flex items-start justify-between gap-3 p-5 sm:p-6">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-100 to-amber-50 text-lg font-black text-orange-600">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-teal-400/20 bg-gradient-to-br from-teal-400/20 to-cyan-500/10 text-lg font-black text-teal-300">
             {(complaint.complainant_name || 'U').charAt(0).toUpperCase()}
           </div>
 
           <div className="min-w-0">
-            <h2 className="truncate text-sm font-extrabold text-[#202923]">
+            <h2 className="truncate text-sm font-extrabold text-slate-100">
               {complaint.complainant_name || 'Unknown User'}
             </h2>
 
-            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-500">
+            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-400">
               <span className="inline-flex items-center gap-1">
-                <Store size={12} className="text-orange-500" />
+                <Store size={12} className="text-teal-400" />
                 {complaint.shop_name || 'Unknown Shop'}
               </span>
-              <span className="text-gray-300">â€¢</span>
+
+              <span className="text-slate-600">•</span>
+
               <span>{formatDate(complaint.created_at)}</span>
             </div>
           </div>
@@ -389,7 +417,7 @@ function ComplaintCard({
             type="button"
             onClick={() => onDelete(complaint.id)}
             title="Delete complaint"
-            className="inline-flex shrink-0 items-center justify-center rounded-xl border border-rose-100 bg-rose-50 p-2.5 text-rose-600 transition hover:border-rose-200 hover:bg-rose-100"
+            className="inline-flex shrink-0 items-center justify-center rounded-xl border border-rose-400/20 bg-rose-400/10 p-2.5 text-rose-400 transition hover:border-rose-400/40 hover:bg-rose-400/20"
           >
             <Trash2 size={17} />
           </button>
@@ -398,32 +426,32 @@ function ComplaintCard({
 
       <div className="px-5 pb-5 sm:px-6">
         <div className="mb-4 flex flex-wrap items-center gap-2">
-          <span className="rounded-lg bg-orange-50 px-3 py-1.5 text-xs font-bold text-orange-700">
+          <span className="rounded-lg border border-teal-400/20 bg-teal-400/10 px-3 py-1.5 text-xs font-bold text-teal-300">
             {complaint.category_name || 'General Complaint'}
           </span>
 
           {complaint.food_item_name && (
-            <span className="rounded-lg bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-600">
+            <span className="rounded-lg border border-white/[0.08] bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-slate-300">
               {complaint.food_item_name}
             </span>
           )}
 
           {isAnonymous && (
-            <span className="rounded-lg bg-purple-50 px-3 py-1.5 text-xs font-bold text-purple-700">
+            <span className="rounded-lg border border-violet-400/20 bg-violet-400/10 px-3 py-1.5 text-xs font-bold text-violet-300">
               Anonymous
             </span>
           )}
         </div>
 
-        <p className="whitespace-pre-wrap text-sm leading-7 text-gray-700">
+        <p className="whitespace-pre-wrap text-sm leading-7 text-slate-300">
           {complaint.description}
         </p>
       </div>
 
       {imageCount > 0 && (
-        <div className="border-t border-gray-100 bg-[#fafbf9] p-4 sm:p-5">
-          <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500">
-            <ImageIcon size={15} className="text-orange-500" />
+        <div className="border-t border-white/[0.06] bg-[#0d1727] p-4 sm:p-5">
+          <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+            <ImageIcon size={15} className="text-cyan-400" />
             Evidence Attachments ({imageCount})
           </div>
 
@@ -437,7 +465,7 @@ function ComplaintCard({
                   key={attachment.id}
                   type="button"
                   onClick={() => setSelectedImage(fileUrl)}
-                  className={`group/image relative overflow-hidden rounded-xl bg-gray-100 ${
+                  className={`group/image relative overflow-hidden rounded-xl border border-white/[0.08] bg-slate-900 ${
                     imageCount === 1 ? 'col-span-2' : ''
                   }`}
                 >
@@ -445,19 +473,19 @@ function ComplaintCard({
                     src={fileUrl}
                     alt={attachment.original_filename || 'Complaint evidence'}
                     loading="lazy"
-                    className={`w-full bg-gray-100 object-contain transition duration-300 group-hover/image:scale-[1.02] ${
+                    className={`w-full bg-slate-900 object-contain transition duration-300 group-hover/image:scale-[1.02] ${
                       imageCount === 1
                         ? 'max-h-[500px] min-h-56'
                         : 'h-44 sm:h-60'
                     }`}
                   />
 
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition group-hover/image:bg-black/20 group-hover/image:opacity-100">
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition group-hover/image:bg-black/30 group-hover/image:opacity-100">
                     <Eye size={25} className="text-white drop-shadow" />
                   </div>
 
                   {index === 3 && remainingImages > 0 && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/65">
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/70">
                       <span className="text-3xl font-black text-white">
                         +{remainingImages}
                       </span>
@@ -469,7 +497,7 @@ function ComplaintCard({
           </div>
 
           {imageCount > 4 && (
-            <p className="mt-3 text-xs text-gray-500">
+            <p className="mt-3 text-xs text-slate-500">
               Showing 4 of {imageCount} evidence images
             </p>
           )}
@@ -477,27 +505,36 @@ function ComplaintCard({
       )}
 
       {adminMode && (
-        <div className="mx-5 mb-5 rounded-2xl border border-orange-100 bg-orange-50/60 p-4 sm:mx-6">
+        <div className="mx-5 mb-5 rounded-2xl border border-teal-400/15 bg-teal-400/[0.06] p-4 sm:mx-6">
           <div className="mb-3 flex items-center gap-2">
-            <ShieldCheck size={17} className="text-orange-600" />
-            <p className="text-xs font-extrabold uppercase tracking-wider text-orange-800">
+            <ShieldCheck size={17} className="text-teal-400" />
+            <p className="text-xs font-extrabold uppercase tracking-wider text-teal-300">
               Administrator Information
             </p>
           </div>
 
-          <p className="text-sm text-gray-700">
-            <strong>Submitted by:</strong>{' '}
-            {complaint.complainant_name || 'Unknown'}
-          </p>
-
-          {complaint.complainant_email && (
-            <p className="mt-2 break-all text-sm text-gray-700">
-              <strong>Email:</strong> {complaint.complainant_email}
+          <div className="space-y-2">
+            <p className="flex items-start gap-2 text-sm text-slate-300">
+              <User size={15} className="mt-0.5 shrink-0 text-teal-400" />
+              <span>
+                <strong className="text-slate-100">Submitted by:</strong>{' '}
+                {complaint.complainant_name || 'Unknown'}
+              </span>
             </p>
-          )}
+
+            {complaint.complainant_email && (
+              <p className="flex items-start gap-2 break-all text-sm text-slate-300">
+                <Mail size={15} className="mt-0.5 shrink-0 text-teal-400" />
+                <span>
+                  <strong className="text-slate-100">Email:</strong>{' '}
+                  {complaint.complainant_email}
+                </span>
+              </p>
+            )}
+          </div>
 
           {isAnonymous && (
-            <p className="mt-3 rounded-xl bg-white/70 p-3 text-xs leading-5 text-orange-700">
+            <p className="mt-3 rounded-xl border border-violet-400/15 bg-violet-400/[0.06] p-3 text-xs leading-5 text-violet-300">
               This complaint was submitted anonymously. Actual identity is
               visible to administrators only.
             </p>
@@ -506,24 +543,27 @@ function ComplaintCard({
       )}
 
       {complaint.admin_note && (
-        <div className="mx-5 mb-5 rounded-2xl border border-blue-100 bg-blue-50 p-4 sm:mx-6">
-          <p className="text-xs font-extrabold uppercase tracking-wider text-blue-700">
+        <div className="mx-5 mb-5 rounded-2xl border border-blue-400/15 bg-blue-400/[0.06] p-4 sm:mx-6">
+          <p className="text-xs font-extrabold uppercase tracking-wider text-blue-300">
             Admin Note
           </p>
-          <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-blue-900">
+
+          <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-blue-100">
             {complaint.admin_note}
           </p>
         </div>
       )}
 
       {enableInteractions && (
-        <div className="border-t border-gray-100 px-5 py-4 sm:px-6">
-          <div className="flex items-center justify-between gap-5 w-full">
+        <div className="border-t border-white/[0.06] px-5 py-4 sm:px-6">
+          <div className="flex w-full items-center justify-between gap-5">
             <button
               type="button"
               onClick={handleLike}
               className={`inline-flex items-center gap-2 text-sm font-semibold transition ${
-                isLiked ? 'text-rose-600' : 'text-gray-500 hover:text-rose-600'
+                isLiked
+                  ? 'text-rose-400'
+                  : 'text-slate-400 hover:text-rose-400'
               }`}
             >
               <Heart size={18} fill={isLiked ? 'currentColor' : 'none'} />
@@ -534,7 +574,7 @@ function ComplaintCard({
             <button
               type="button"
               onClick={handleToggleComments}
-              className="inline-flex items-center gap-2 text-sm font-semibold text-gray-500 transition hover:text-orange-600"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-slate-400 transition hover:text-teal-300"
             >
               <MessageCircle size={18} />
               Comment
@@ -550,12 +590,13 @@ function ComplaintCard({
                   onChange={(event) => setCommentText(event.target.value)}
                   maxLength={5000}
                   placeholder="Write a comment..."
-                  className="min-w-0 flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none transition focus:border-orange-400"
+                  className="min-w-0 flex-1 rounded-xl border border-white/10 bg-slate-900/80 px-4 py-2.5 text-sm text-slate-200 outline-none transition placeholder:text-slate-500 focus:border-teal-400/50"
                 />
+
                 <button
                   type="submit"
                   disabled={submittingComment || !commentText.trim()}
-                  className="inline-flex items-center justify-center rounded-xl bg-orange-600 px-4 text-white transition hover:bg-orange-700 disabled:opacity-50"
+                  className="inline-flex items-center justify-center rounded-xl bg-teal-500 px-4 text-white transition hover:bg-teal-400 disabled:opacity-50"
                   aria-label="Send comment"
                 >
                   <Send size={17} />
@@ -563,11 +604,11 @@ function ComplaintCard({
               </form>
 
               {commentsLoading ? (
-                <p className="py-4 text-center text-sm text-gray-400">
+                <p className="py-4 text-center text-sm text-slate-500">
                   Loading comments...
                 </p>
               ) : comments.length === 0 ? (
-                <p className="py-4 text-center text-sm text-gray-400">
+                <p className="py-4 text-center text-sm text-slate-500">
                   No comments yet. Be the first to comment.
                 </p>
               ) : (
@@ -577,7 +618,6 @@ function ComplaintCard({
                       key={comment.id}
                       comment={comment}
                       onRefresh={loadComments}
-                      navigate={navigate}
                     />
                   ))}
                 </div>
@@ -586,12 +626,13 @@ function ComplaintCard({
           )}
         </div>
       )}
-      <div className="flex items-center justify-between border-t border-gray-100 px-5 py-3.5 sm:px-6">
-        <p className="text-xs font-semibold text-gray-400">
+
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] px-5 py-3.5 sm:px-6">
+        <p className="text-xs font-semibold text-slate-500">
           Complaint #{complaint.id}
         </p>
 
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-400">
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
           <Calendar size={13} />
           {formatDate(complaint.created_at)}
         </span>
@@ -599,7 +640,7 @@ function ComplaintCard({
 
       {selectedImage && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#111b14]/95 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#060d18]/95 p-4 backdrop-blur-md"
           onClick={() => setSelectedImage(null)}
         >
           <button
@@ -698,13 +739,17 @@ export default function ComplaintList({
 
   return (
     <div className="mx-auto max-w-5xl space-y-7 pb-10">
-      <section className="relative overflow-hidden rounded-[2rem] bg-[#202923] px-6 py-8 text-white shadow-xl sm:px-9 sm:py-10">
-        <div className="absolute -right-20 -top-24 h-64 w-64 rounded-full bg-orange-500/20 blur-3xl" />
-        <div className="absolute -bottom-24 left-1/3 h-52 w-52 rounded-full bg-emerald-400/10 blur-3xl" />
+      <section className="relative overflow-hidden rounded-[2rem] border border-white/[0.08] bg-gradient-to-br from-[#17283d] via-[#101d30] to-[#102b32] px-6 py-8 text-white shadow-2xl shadow-black/20 sm:px-9 sm:py-10">
+        <div className="absolute -right-20 -top-24 h-64 w-64 rounded-full bg-teal-400/15 blur-3xl" />
+        <div className="absolute -bottom-24 left-1/3 h-52 w-52 rounded-full bg-cyan-400/10 blur-3xl" />
+
+        <div className="absolute right-10 top-10 hidden opacity-[0.07] sm:block">
+          <ShieldCheck size={150} />
+        </div>
 
         <div className="relative z-10 flex flex-col justify-between gap-6 sm:flex-row sm:items-start">
           <div className="max-w-2xl">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-bold tracking-[0.16em] text-orange-300">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal-300/20 bg-teal-300/10 px-3 py-1.5 text-xs font-bold tracking-[0.16em] text-teal-300">
               <Sparkles size={14} />
               CAMPUSBITE SUPPORT
             </div>
@@ -713,13 +758,13 @@ export default function ComplaintList({
               {title}
             </h1>
 
-            <p className="mt-3 text-sm leading-6 text-gray-300 sm:text-base">
+            <p className="mt-3 text-sm leading-6 text-slate-300 sm:text-base">
               {subtitle}
             </p>
 
             {!loading && (
-              <div className="mt-5 inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white">
-                <MessageSquare size={16} className="text-orange-300" />
+              <div className="mt-5 inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-4 py-2.5 text-sm font-semibold text-white">
+                <MessageSquare size={16} className="text-teal-300" />
                 {pagination.total} Total Complaints
               </div>
             )}
@@ -729,7 +774,7 @@ export default function ComplaintList({
             type="button"
             onClick={loadComplaints}
             disabled={loading}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-orange-950/20 transition hover:-translate-y-0.5 hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-teal-300/20 bg-teal-400/15 px-5 py-3 text-sm font-bold text-teal-200 transition hover:-translate-y-0.5 hover:bg-teal-400/25 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <RefreshCw
               size={17}
@@ -741,11 +786,12 @@ export default function ComplaintList({
 
         <div className="relative z-10 mt-8 grid grid-cols-2 gap-3 border-t border-white/10 pt-5">
           <div>
-            <p className="text-xs text-gray-400">Current Page</p>
+            <p className="text-xs text-slate-400">Current Page</p>
             <p className="mt-1 text-xl font-black">{page}</p>
           </div>
+
           <div>
-            <p className="text-xs text-gray-400">Total Pages</p>
+            <p className="text-xs text-slate-400">Total Pages</p>
             <p className="mt-1 text-xl font-black">
               {pagination.totalPages || 1}
             </p>
@@ -758,56 +804,58 @@ export default function ComplaintList({
           {[1, 2].map((item) => (
             <div
               key={item}
-              className="animate-pulse rounded-3xl border border-gray-200 bg-white p-6"
+              className="animate-pulse rounded-3xl border border-white/[0.08] bg-[#111c2e] p-6"
             >
               <div className="flex items-center gap-3">
-                <div className="h-12 w-12 rounded-2xl bg-gray-100" />
+                <div className="h-12 w-12 rounded-2xl bg-slate-700/60" />
+
                 <div className="flex-1">
-                  <div className="h-4 w-40 rounded bg-gray-100" />
-                  <div className="mt-3 h-3 w-56 rounded bg-gray-100" />
+                  <div className="h-4 w-40 rounded bg-slate-700/60" />
+                  <div className="mt-3 h-3 w-56 rounded bg-slate-700/40" />
                 </div>
               </div>
-              <div className="mt-7 h-4 w-32 rounded bg-gray-100" />
-              <div className="mt-4 h-3 w-full rounded bg-gray-100" />
-              <div className="mt-3 h-3 w-4/5 rounded bg-gray-100" />
-              <div className="mt-7 h-32 rounded-2xl bg-gray-100" />
+
+              <div className="mt-7 h-4 w-32 rounded bg-slate-700/60" />
+              <div className="mt-4 h-3 w-full rounded bg-slate-700/40" />
+              <div className="mt-3 h-3 w-4/5 rounded bg-slate-700/40" />
+              <div className="mt-7 h-32 rounded-2xl bg-slate-700/40" />
             </div>
           ))}
         </div>
       ) : error ? (
-        <div className="rounded-3xl border border-rose-200 bg-white px-6 py-12 text-center shadow-sm">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-50 text-rose-500">
+        <div className="rounded-3xl border border-rose-400/20 bg-[#111c2e] px-6 py-12 text-center shadow-xl">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-rose-400/20 bg-rose-400/10 text-rose-400">
             <AlertCircle size={30} />
           </div>
 
-          <h2 className="mt-5 text-xl font-extrabold text-[#202923]">
+          <h2 className="mt-5 text-xl font-extrabold text-slate-100">
             Unable to load complaints
           </h2>
 
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-500">
+          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-400">
             {error}
           </p>
 
           <button
             type="button"
             onClick={loadComplaints}
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-orange-600"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl border border-teal-400/20 bg-teal-400/15 px-5 py-2.5 text-sm font-bold text-teal-200 transition hover:bg-teal-400/25"
           >
             <RefreshCw size={16} />
             Try Again
           </button>
         </div>
       ) : complaints.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-gray-300 bg-white px-6 py-16 text-center shadow-sm">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-50 text-orange-500">
-            <MessageSquare size={30} />
+        <div className="rounded-3xl border border-dashed border-slate-700 bg-[#111c2e] px-6 py-16 text-center shadow-xl">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-teal-400/20 bg-teal-400/10 text-teal-300">
+            <FileText size={30} />
           </div>
 
-          <h2 className="mt-5 text-xl font-extrabold text-[#202923]">
+          <h2 className="mt-5 text-xl font-extrabold text-slate-100">
             No complaints found
           </h2>
 
-          <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-gray-500">
+          <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-400">
             There are no complaints to display right now.
           </p>
         </div>
@@ -819,18 +867,23 @@ export default function ComplaintList({
               complaint={complaint}
               adminMode={adminMode}
               onDelete={handleDelete}
-              enableInteractions={(endpoint === '/complaints' || endpoint === '/complaints/my-complaints') && !adminMode}
+              enableInteractions={
+                (endpoint === '/complaints' ||
+                  endpoint === '/complaints/my-complaints') &&
+                !adminMode
+              }
             />
           ))}
         </div>
       )}
 
       {!loading && pagination.totalPages > 1 && (
-        <div className="flex flex-col gap-4 rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p className="text-sm font-medium text-gray-500">
-            Page <span className="font-extrabold text-[#202923]">{page}</span>{' '}
+        <div className="flex flex-col gap-4 rounded-2xl border border-white/[0.08] bg-[#111c2e] p-4 shadow-xl sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p className="text-sm font-medium text-slate-400">
+            Page{' '}
+            <span className="font-extrabold text-slate-100">{page}</span>{' '}
             of{' '}
-            <span className="font-extrabold text-[#202923]">
+            <span className="font-extrabold text-slate-100">
               {pagination.totalPages}
             </span>
           </p>
@@ -840,7 +893,7 @@ export default function ComplaintList({
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((current) => current - 1)}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-bold text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm font-bold text-slate-300 transition hover:bg-white/[0.08] disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
             >
               <ChevronLeft size={17} />
               Previous
@@ -850,7 +903,7 @@ export default function ComplaintList({
               type="button"
               disabled={page >= pagination.totalPages}
               onClick={() => setPage((current) => current + 1)}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#25352b] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#35483a] disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-teal-400/20 bg-teal-400/15 px-4 py-2.5 text-sm font-bold text-teal-200 transition hover:bg-teal-400/25 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
             >
               Next
               <ChevronRight size={17} />
@@ -861,5 +914,3 @@ export default function ComplaintList({
     </div>
   )
 }
-
-

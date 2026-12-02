@@ -18,6 +18,11 @@ import {
   Trash2,
   UtensilsCrossed,
   ExternalLink,
+  ChevronDown,
+  Search,
+  Mail,
+  Phone,
+  ChevronRight,
 } from 'lucide-react'
 import api from '../api/axios'
 import { useAuth } from '../context/AuthContext'
@@ -69,16 +74,16 @@ function formatTime(time) {
 
 function DetailItem({ icon: Icon, label, value }) {
   return (
-    <div className="flex items-start gap-4 rounded-2xl bg-white border border-gray-100 p-4">
-      <span className="w-11 h-11 rounded-xl bg-orange-50 flex items-center justify-center shrink-0">
-        <Icon size={20} className="text-orange-600" />
+    <div className="group flex items-start gap-4 rounded-2xl border border-white/[0.07] bg-[#0b1629] p-4 transition hover:border-cyan-400/20 hover:bg-[#101e34]">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-cyan-400/20 bg-cyan-400/10">
+        <Icon size={20} className="text-cyan-300" />
       </span>
 
       <div className="min-w-0">
-        <p className="text-xs font-bold uppercase tracking-wider text-gray-400">
+        <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
           {label}
         </p>
-        <p className="text-sm md:text-base font-bold text-gray-800 mt-1 break-words">
+        <p className="mt-1 break-words text-sm font-bold text-slate-200 md:text-base">
           {value}
         </p>
       </div>
@@ -88,18 +93,21 @@ function DetailItem({ icon: Icon, label, value }) {
 
 function EventDetailsSkeleton() {
   return (
-    <div className="max-w-6xl mx-auto pb-14 animate-pulse">
-      <div className="h-5 w-32 bg-gray-200 rounded mb-7" />
-      <div className="bg-white rounded-3xl overflow-hidden border border-gray-100">
-        <div className="h-64 md:h-96 bg-gray-200" />
-        <div className="p-7 md:p-10 space-y-5">
-          <div className="h-5 w-32 bg-gray-200 rounded-full" />
-          <div className="h-9 w-2/3 bg-gray-200 rounded-lg" />
-          <div className="h-4 w-full bg-gray-100 rounded" />
-          <div className="h-4 w-4/5 bg-gray-100 rounded" />
-          <div className="grid sm:grid-cols-2 gap-4 pt-5">
+    <div className="mx-auto max-w-6xl animate-pulse pb-14">
+      <div className="mb-7 h-5 w-32 rounded bg-white/10" />
+
+      <div className="overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111c30]">
+        <div className="h-64 bg-white/[0.06] md:h-96" />
+
+        <div className="space-y-5 p-7 md:p-10">
+          <div className="h-5 w-32 rounded-full bg-white/10" />
+          <div className="h-9 w-2/3 rounded-lg bg-white/10" />
+          <div className="h-4 w-full rounded bg-white/[0.06]" />
+          <div className="h-4 w-4/5 rounded bg-white/[0.06]" />
+
+          <div className="grid gap-4 pt-5 sm:grid-cols-2">
             {[1, 2, 3, 4].map(item => (
-              <div key={item} className="h-20 bg-gray-100 rounded-2xl" />
+              <div key={item} className="h-20 rounded-2xl bg-white/[0.06]" />
             ))}
           </div>
         </div>
@@ -107,7 +115,6 @@ function EventDetailsSkeleton() {
     </div>
   )
 }
-
 
 export default function EventDetails() {
   const { id } = useParams()
@@ -118,6 +125,7 @@ export default function EventDetails() {
   const [event, setEvent] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+
   const [participants, setParticipants] = useState([])
   const [eligibleUsers, setEligibleUsers] = useState([])
   const [selectedParticipant, setSelectedParticipant] = useState('')
@@ -148,7 +156,7 @@ export default function EventDetails() {
     }
   }
 
-const fetchParticipants = async () => {
+  const fetchParticipants = async () => {
     try {
       const response = await api.get(`/events/${id}/participants`)
 
@@ -198,7 +206,7 @@ const fetchParticipants = async () => {
         setSelectedParticipant('')
         setParticipantSearch('')
         setParticipantDropdownOpen(false)
-        setParticipantSearch('')
+
         await Promise.all([fetchParticipants(), fetchEvent()])
       }
     } catch (err) {
@@ -230,22 +238,20 @@ const fetchParticipants = async () => {
       setRemovingParticipantId(null)
     }
   }
+
   useEffect(() => {
-    // Fetch event data after the component mounts or event ID changes.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchEvent()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id])
 
   useEffect(() => {
     if (isAdmin) {
-      // Fetch admin-only data after the component mounts.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       fetchParticipants()
       fetchEligibleUsers()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAdmin, id])
+
   const handleShare = async () => {
     try {
       if (navigator.share) {
@@ -271,23 +277,23 @@ const fetchParticipants = async () => {
 
   if (error || !event) {
     return (
-      <div className="max-w-6xl mx-auto py-20 px-4">
-        <div className="bg-white border border-gray-100 rounded-3xl px-6 py-16 text-center shadow-sm">
-          <span className="w-16 h-16 rounded-2xl bg-orange-50 flex items-center justify-center mx-auto mb-5">
-            <AlertCircle size={30} className="text-orange-600" />
+      <div className="mx-auto max-w-6xl px-4 py-20">
+        <div className="rounded-3xl border border-white/[0.08] bg-[#111c30] px-6 py-16 text-center shadow-xl">
+          <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-red-400/20 bg-red-400/10">
+            <AlertCircle size={30} className="text-red-300" />
           </span>
 
-          <h2 className="text-2xl font-extrabold text-gray-900">
+          <h2 className="text-2xl font-extrabold text-white">
             {error || 'Event Not Found'}
           </h2>
 
-          <p className="text-sm text-gray-500 mt-2">
+          <p className="mt-2 text-sm text-slate-400">
             We couldn't find the event you're looking for.
           </p>
 
           <button
             onClick={() => navigate('/events')}
-            className="mt-7 inline-flex items-center gap-2 rounded-xl bg-orange-600 hover:bg-orange-700 px-6 py-3 text-sm font-bold text-white transition"
+            className="mt-7 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 px-6 py-3 text-sm font-bold text-white transition hover:brightness-110"
           >
             <ArrowLeft size={17} />
             Back to Events
@@ -307,75 +313,88 @@ const fetchParticipants = async () => {
     )
   )
 
+  const filteredParticipants = availableParticipants.filter(account => {
+    const search = participantSearch.trim().toLowerCase()
+
+    return (
+      !search ||
+      String(account.name || '').toLowerCase().includes(search) ||
+      String(account.id).includes(search)
+    )
+  })
+
+  const participantShops = event.participant_shops || []
+
   return (
-    <div className="max-w-6xl mx-auto pb-14 px-1">
+    <div className="mx-auto max-w-6xl px-1 pb-14">
       <button
         onClick={() => navigate('/events')}
-        className="group inline-flex items-center gap-2 text-sm font-bold text-gray-500 hover:text-orange-600 mb-7 transition-colors"
+        className="group mb-7 inline-flex items-center gap-2 text-sm font-bold text-slate-400 transition-colors hover:text-cyan-300"
       >
-        <span className="w-9 h-9 rounded-xl bg-white border border-gray-200 flex items-center justify-center group-hover:border-orange-200 group-hover:bg-orange-50 transition">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-[#111c30] transition group-hover:border-cyan-400/20 group-hover:bg-cyan-400/10">
           <ArrowLeft size={17} />
         </span>
         Back to Events
       </button>
 
-      <article className="bg-white border border-gray-100 rounded-[2rem] overflow-hidden shadow-sm">
-        <div className="relative h-64 sm:h-80 md:h-[430px] bg-gradient-to-br from-orange-400 to-orange-700">
+      <article className="overflow-hidden rounded-[2rem] border border-white/[0.08] bg-[#111c30] shadow-2xl shadow-black/20">
+        <div className="relative h-64 bg-gradient-to-br from-[#123b52] via-[#12334b] to-[#172342] sm:h-80 md:h-[430px]">
           {event.image_url ? (
             <img
               src={getImageUrl(event.image_url)}
               alt={event.name}
-              className="w-full h-full object-cover"
+              className="h-full w-full object-cover"
             />
           ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center">
-              <CalendarDays size={85} className="text-white/80" />
-              <p className="text-white font-bold mt-4 text-lg">
+            <div className="flex h-full w-full flex-col items-center justify-center">
+              <CalendarDays size={85} className="text-cyan-200/70" />
+              <p className="mt-4 text-lg font-bold text-white">
                 CampusBite Event
               </p>
             </div>
           )}
 
-          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#07111f] via-[#07111f]/20 to-transparent" />
 
-          <div className="absolute top-5 left-5">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/95 backdrop-blur px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-orange-700 shadow">
+          <div className="absolute left-5 top-5">
+            <span className="inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-[#0b1728]/80 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-cyan-200 shadow-lg backdrop-blur-md">
               <Sparkles size={14} />
               Campus Event
             </span>
           </div>
 
-          <div className="absolute bottom-6 left-6 right-6 md:left-10 md:bottom-10">
-            <p className="text-sm font-bold text-orange-100 uppercase tracking-[0.2em] mb-3">
+          <div className="absolute bottom-6 left-6 right-6 md:bottom-10 md:left-10">
+            <p className="mb-3 text-sm font-bold uppercase tracking-[0.2em] text-cyan-200">
               CAMPUSBITE COMMUNITY
             </p>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-tight max-w-3xl">
+
+            <h1 className="max-w-3xl text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl md:text-5xl">
               {event.name}
             </h1>
           </div>
         </div>
 
         <div className="p-6 md:p-10">
-          <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
             <div className="max-w-3xl">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-orange-600 mb-4">
+              <div className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-300">
                 <CalendarCheck size={16} />
                 Event Overview
               </div>
 
-              <h2 className="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">
+              <h2 className="text-2xl font-extrabold tracking-tight text-white md:text-3xl">
                 About this event
               </h2>
 
-              <p className="mt-4 text-gray-600 leading-8 whitespace-pre-line text-sm md:text-base">
+              <p className="mt-4 whitespace-pre-line text-sm leading-8 text-slate-400 md:text-base">
                 {event.description || 'No description available.'}
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-3 shrink-0">
+            <div className="flex shrink-0 flex-wrap gap-3">
               <button
                 onClick={handleShare}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 px-5 py-3 text-sm font-bold text-gray-700 transition"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 py-3 text-sm font-bold text-slate-300 transition hover:border-cyan-400/30 hover:bg-cyan-400/10 hover:text-cyan-300"
               >
                 <Share2 size={17} />
                 Share Event
@@ -383,7 +402,7 @@ const fetchParticipants = async () => {
 
               <button
                 onClick={() => navigate('/events')}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange-600 hover:bg-orange-700 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-orange-600/15 transition"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-cyan-950/30 transition hover:brightness-110"
               >
                 Explore Events
                 <ArrowLeft size={16} className="rotate-180" />
@@ -392,16 +411,16 @@ const fetchParticipants = async () => {
           </div>
 
           <div className="mt-9">
-            <div className="flex items-center gap-2 mb-4">
-              <span className="w-8 h-8 rounded-lg bg-orange-50 flex items-center justify-center">
-                <CalendarDays size={17} className="text-orange-600" />
+            <div className="mb-4 flex items-center gap-2">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-400/20 bg-cyan-400/10">
+                <CalendarDays size={17} className="text-cyan-300" />
               </span>
-              <h3 className="font-extrabold text-gray-900">
+              <h3 className="font-extrabold text-white">
                 Event Information
               </h3>
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
               <DetailItem
                 icon={CalendarDays}
                 label="Event Date"
@@ -434,97 +453,100 @@ const fetchParticipants = async () => {
         </div>
       </article>
 
-      {/* Admin: manage event participants */}
+      {/* Admin: Manage Event Participants */}
       {isAdmin && (
-        <section className="mt-8 bg-white border border-gray-100 rounded-3xl p-6 sm:p-8 shadow-sm">
-          <div className="flex items-center gap-3 mb-6">
-            <span className="w-11 h-11 rounded-xl bg-orange-50 flex items-center justify-center">
-              <UserPlus size={21} className="text-orange-600" />
+        <section className="mt-10 rounded-3xl border border-white/[0.08] bg-[#111c30] p-6 shadow-xl shadow-black/10 md:p-8">
+          <div className="mb-6 flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-violet-400/20 bg-violet-400/10">
+              <UserPlus size={21} className="text-violet-300" />
             </span>
+
             <div>
-              <h3 className="font-extrabold text-gray-900">Manage Event Participants</h3>
-              <p className="text-xs text-gray-500 mt-1">
+              <h3 className="font-extrabold text-white">
+                Manage Event Participants
+              </h3>
+              <p className="mt-1 text-xs text-slate-500">
                 Add students or shop owners. Each participant receives an event shop.
               </p>
             </div>
           </div>
 
-          <form onSubmit={handleAddParticipant} className="flex flex-col sm:flex-row gap-3 mb-6">
-            <div className="flex-1 min-w-0 relative">
+          <form onSubmit={handleAddParticipant} className="mb-6 flex flex-col gap-3 sm:flex-row">
+            <div className="relative min-w-0 flex-1">
               <button
                 type="button"
                 onClick={() => {
                   setParticipantDropdownOpen(open => !open)
                   setParticipantSearch('')
                 }}
-                className="w-full flex items-center justify-between border border-gray-200 bg-gray-50 rounded-xl px-4 py-3 text-sm text-left outline-none focus:border-orange-400"
+                className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-[#0b1629] px-4 py-3.5 text-left text-sm outline-none transition hover:border-cyan-400/30"
                 aria-expanded={participantDropdownOpen}
               >
-                <span className={selectedParticipant ? 'text-gray-900' : 'text-gray-500'}>
-                  {eligibleUsers.find(account => String(account.id) === selectedParticipant)?.name || 'Select a student or shop owner'}
+                <span className={selectedParticipant ? 'text-slate-200' : 'text-slate-500'}>
+                  {eligibleUsers.find(
+                    account => String(account.id) === selectedParticipant
+                  )?.name || 'Select a student or shop owner'}
                 </span>
-                <span className="text-gray-500">⌄</span>
+
+                <ChevronDown
+                  size={18}
+                  className={`shrink-0 text-slate-500 transition-transform ${
+                    participantDropdownOpen ? 'rotate-180' : ''
+                  }`}
+                />
               </button>
 
               {participantDropdownOpen && (
-                <div className="absolute z-20 top-full left-0 right-0 mt-2 rounded-xl border border-gray-200 bg-white shadow-lg overflow-hidden">
-                  <div className="p-2 border-b border-gray-100">
-                    <input
-                      type="search"
-                      value={participantSearch}
-                      onChange={e => setParticipantSearch(e.target.value)}
-                      onKeyDown={e => {
-                        if (e.key === 'Enter') e.preventDefault()
-                      }}
-                      placeholder="Search by name or ID..."
-                      className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-orange-400"
-                    />
+                <div className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-slate-700 bg-[#101e32] shadow-2xl">
+                  <div className="border-b border-white/[0.07] p-3">
+                    <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-[#0b1629] px-3">
+                      <Search size={16} className="text-slate-500" />
+                      <input
+                        type="search"
+                        value={participantSearch}
+                        onChange={e => setParticipantSearch(e.target.value)}
+                        onKeyDown={e => {
+                          if (e.key === 'Enter') e.preventDefault()
+                        }}
+                        placeholder="Search by name or ID..."
+                        className="w-full bg-transparent py-2.5 text-sm text-slate-200 outline-none placeholder:text-slate-500"
+                      />
+                    </div>
                   </div>
 
                   <div className="max-h-60 overflow-y-auto">
-                    {availableParticipants
-                      .filter(account => {
-                        const search = participantSearch.trim().toLowerCase()
-                        return (
-                          !search ||
-                          String(account.name || '').toLowerCase().includes(search) ||
-                          String(account.id).includes(search)
-                        )
-                      })
-                      .map(account => (
-                        <button
-                          key={account.id}
-                          type="button"
-                          onClick={() => {
-                            setSelectedParticipant(String(account.id))
-                            setParticipantDropdownOpen(false)
-                            setParticipantSearch('')
-                          }}
-                          className="block w-full px-4 py-3 text-left text-sm text-gray-800 hover:bg-orange-50 transition-colors"
-                        >
-                          {account.name}
-                        </button>
-                      ))}
+                    {filteredParticipants.map(account => (
+                      <button
+                        key={account.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedParticipant(String(account.id))
+                          setParticipantDropdownOpen(false)
+                          setParticipantSearch('')
+                        }}
+                        className="flex w-full items-center justify-between border-b border-white/[0.04] px-4 py-3 text-left text-sm text-slate-300 transition hover:bg-cyan-400/10 hover:text-cyan-300"
+                      >
+                        <span>{account.name}</span>
+                        <span className="text-[10px] capitalize text-slate-500">
+                          {account.role?.replace('_', ' ')}
+                        </span>
+                      </button>
+                    ))}
 
-                    {availableParticipants.filter(account => {
-                      const search = participantSearch.trim().toLowerCase()
-                      return (
-                        !search ||
-                        String(account.name || '').toLowerCase().includes(search) ||
-                        String(account.id).includes(search)
-                      )
-                    }).length === 0 && (
-                      <p className="px-4 py-3 text-sm text-gray-500">
+                    {filteredParticipants.length === 0 && (
+                      <p className="px-4 py-5 text-center text-sm text-slate-500">
                         No matching participants found.
                       </p>
                     )}
                   </div>
                 </div>
               )}
-            </div><button
+            </div>
+
+            <button
               type="submit"
               disabled={!selectedParticipant || addingParticipant}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange-600 hover:bg-orange-700 disabled:opacity-50 text-white px-6 py-3 text-sm font-bold transition"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 px-6 py-3.5 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {addingParticipant ? (
                 <RefreshCw size={17} className="animate-spin" />
@@ -535,21 +557,38 @@ const fetchParticipants = async () => {
             </button>
           </form>
 
+          <div className="mb-4 flex items-center justify-between">
+            <h4 className="text-sm font-bold text-slate-200">
+              Active Participants
+            </h4>
+
+            <span className="rounded-lg border border-violet-400/20 bg-violet-400/10 px-3 py-1 text-xs font-bold text-violet-300">
+              {activeParticipants.length} Members
+            </span>
+          </div>
+
           {activeParticipants.length > 0 ? (
             <div className="space-y-3">
               {activeParticipants.map(participant => (
                 <div
                   key={participant.participant_id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-gray-100 rounded-2xl p-4"
+                  className="flex flex-col justify-between gap-3 rounded-2xl border border-white/[0.07] bg-[#0b1629] p-4 sm:flex-row sm:items-center"
                 >
                   <div className="min-w-0">
-                    <p className="font-bold text-gray-900">{participant.user_name}</p>
-                    <p className="text-sm text-gray-500 break-all">{participant.email}</p>
-                    <div className="flex flex-wrap gap-2 mt-2">
-                      <span className="text-xs rounded-full bg-orange-50 text-orange-700 px-3 py-1">
+                    <p className="font-bold text-slate-200">
+                      {participant.user_name}
+                    </p>
+
+                    <p className="mt-1 break-all text-sm text-slate-500">
+                      {participant.email}
+                    </p>
+
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <span className="rounded-full border border-cyan-400/15 bg-cyan-400/10 px-3 py-1 text-xs capitalize text-cyan-300">
                         {participant.role}
                       </span>
-                      <span className="text-xs rounded-full bg-gray-100 text-gray-600 px-3 py-1">
+
+                      <span className="rounded-full border border-white/[0.07] bg-white/[0.04] px-3 py-1 text-xs text-slate-400">
                         {participant.shop_name || 'Event shop'}
                       </span>
                     </div>
@@ -559,7 +598,7 @@ const fetchParticipants = async () => {
                     type="button"
                     onClick={() => handleRemoveParticipant(participant.user_id)}
                     disabled={removingParticipantId === participant.user_id}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 disabled:opacity-50 px-4 py-2.5 text-sm font-bold"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-2.5 text-sm font-bold text-rose-300 transition hover:bg-rose-400/15 disabled:opacity-50"
                   >
                     {removingParticipantId === participant.user_id ? (
                       <RefreshCw size={16} className="animate-spin" />
@@ -572,102 +611,142 @@ const fetchParticipants = async () => {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-gray-500 text-center py-6">
-              No participants have been added to this event yet.
-            </p>
+            <div className="rounded-2xl border border-dashed border-white/10 py-8 text-center">
+              <Users size={26} className="mx-auto text-slate-600" />
+              <p className="mt-3 text-sm text-slate-500">
+                No participants have been added to this event yet.
+              </p>
+            </div>
           )}
 
           {availableParticipants.length === 0 && (
-            <p className="text-xs text-gray-400 mt-4">
+            <p className="mt-4 text-xs text-slate-500">
               No additional active students or shop owners are available to add.
             </p>
           )}
         </section>
       )}
 
-      {/* Participant event shops and their menus */}
-      <section className="mt-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+      {/* Participant Event Shops */}
+      <section className="mt-12">
+        <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-orange-600 mb-2">
+            <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-cyan-400">
               Event Marketplace
             </p>
-            <h2 className="text-2xl font-black text-gray-900">Participant Shops</h2>
-            <p className="text-sm text-gray-500 mt-1">
+
+            <h2 className="text-2xl font-extrabold tracking-tight text-white md:text-3xl">
+              Participant Shops
+            </h2>
+
+            <p className="mt-2 text-sm text-slate-400">
               Explore shops and food items managed by event participants.
             </p>
           </div>
-          <span className="text-sm font-semibold text-gray-500">
-            {event.participant_shops?.length || 0} shops
+
+          <span className="inline-flex w-fit items-center gap-2 rounded-xl border border-cyan-400/20 bg-cyan-400/10 px-4 py-2.5 text-sm font-bold text-cyan-300">
+            <Store size={17} />
+            {participantShops.length} Shops
           </span>
         </div>
 
-        {event.participant_shops?.length > 0 ? (
-          <div className="grid md:grid-cols-2 gap-5">
-            {event.participant_shops.map(shop => {
+        {participantShops.length > 0 ? (
+          <div className="grid gap-5 md:grid-cols-2">
+            {participantShops.map(shop => {
               const isMyShop = Number(user?.id) === Number(shop.user_id)
+              const isExpanded =
+                expandedParticipantShopId === shop.event_shop_id
 
               return (
                 <article
                   key={shop.event_shop_id}
-                  className="bg-white border border-gray-100 rounded-3xl overflow-hidden shadow-sm"
+                  className="overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111c30] shadow-lg shadow-black/10 transition-all duration-300 hover:border-cyan-400/20"
                 >
                   <div className="p-5">
                     <button
                       type="button"
-                      onClick={() => setExpandedParticipantShopId(
-                        current => current === shop.event_shop_id ? null : shop.event_shop_id
-                      )}
-                      aria-expanded={expandedParticipantShopId === shop.event_shop_id}
-                      className="w-full flex items-start gap-4 text-left"
+                      onClick={() =>
+                        setExpandedParticipantShopId(current =>
+                          current === shop.event_shop_id
+                            ? null
+                            : shop.event_shop_id
+                        )
+                      }
+                      aria-expanded={isExpanded}
+                      className="flex w-full items-start gap-4 text-left"
                     >
                       {shop.logo_url ? (
                         <img
                           src={getImageUrl(shop.logo_url)}
                           alt={`${shop.name} logo`}
-                          className="w-16 h-16 rounded-2xl object-cover border border-gray-100"
+                          className="h-16 w-16 shrink-0 rounded-2xl border border-white/10 object-cover"
                         />
                       ) : (
-                        <div className="w-16 h-16 rounded-2xl bg-orange-50 flex items-center justify-center">
-                          <Store size={27} className="text-orange-500" />
+                        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-cyan-400/20 bg-cyan-400/10">
+                          <Store size={27} className="text-cyan-300" />
                         </div>
                       )}
 
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-extrabold text-lg text-gray-900 break-words">
+                      <div className="min-w-0 flex-1">
+                        <h3 className="break-words text-lg font-extrabold text-white transition-colors hover:text-cyan-300">
                           {shop.name}
                         </h3>
-                        <p className="text-xs text-gray-500 mt-1">
+
+                        <p className="mt-1 text-xs text-slate-500">
                           Managed by {shop.participant_name}
                         </p>
+
                         {shop.location && (
-                          <p className="text-xs text-gray-500 mt-2 flex items-center gap-1">
-                            <MapPin size={13} /> {shop.location}
+                          <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-400">
+                            <MapPin size={13} className="shrink-0 text-cyan-400" />
+                            {shop.location}
                           </p>
                         )}
                       </div>
-                      <span className="shrink-0 text-gray-500 text-lg">
-                        {expandedParticipantShopId === shop.event_shop_id ? '−' : '+'}
+
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-slate-400 transition">
+                        {isExpanded ? (
+                          <ChevronDown size={18} />
+                        ) : (
+                          <ChevronRight size={18} />
+                        )}
                       </span>
                     </button>
 
                     {shop.description && (
-                      <p className="text-sm text-gray-600 leading-6 mt-4">
+                      <p className="mt-4 border-t border-white/[0.07] pt-4 text-sm leading-6 text-slate-400">
                         {shop.description}
                       </p>
                     )}
 
-                    <div className="flex flex-wrap gap-x-4 gap-y-2 mt-3 text-xs text-gray-500">
-                      {shop.contact_phone && <span>Phone: {shop.contact_phone}</span>}
-                      {shop.contact_email && <span>Email: {shop.contact_email}</span>}
-                      {shop.opening_hours && <span>Hours: {shop.opening_hours}</span>}
+                    <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-500">
+                      {shop.contact_phone && (
+                        <span className="inline-flex items-center gap-1.5">
+                          <Phone size={13} />
+                          {shop.contact_phone}
+                        </span>
+                      )}
+
+                      {shop.contact_email && (
+                        <span className="inline-flex items-center gap-1.5 break-all">
+                          <Mail size={13} />
+                          {shop.contact_email}
+                        </span>
+                      )}
+
+                      {shop.opening_hours && (
+                        <span className="inline-flex items-center gap-1.5">
+                          <Clock size={13} />
+                          {shop.opening_hours}
+                        </span>
+                      )}
                     </div>
 
                     {isMyShop && (
                       <button
                         type="button"
                         onClick={() => navigate(`/events/${id}/my-shop`)}
-                        className="mt-4 inline-flex items-center gap-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white px-4 py-2.5 text-sm font-bold transition"
+                        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 px-4 py-3 text-sm font-bold text-white transition hover:brightness-110"
                       >
                         Manage Your Event Shop
                         <ExternalLink size={15} />
@@ -675,78 +754,98 @@ const fetchParticipants = async () => {
                     )}
                   </div>
 
-                  {expandedParticipantShopId === shop.event_shop_id && (
-                    <div className="border-t border-gray-100 bg-gray-50/70 p-5">
-                    <h4 className="font-bold text-gray-800 flex items-center gap-2 mb-4">
-                      <UtensilsCrossed size={17} className="text-orange-600" />
-                      Menu ({shop.food_items?.length || 0})
-                    </h4>
+                  {isExpanded && (
+                    <div className="border-t border-white/[0.07] bg-[#0b1629] p-5">
+                      <h4 className="mb-4 flex items-center gap-2 font-bold text-slate-200">
+                        <UtensilsCrossed size={17} className="text-cyan-300" />
+                        Menu ({shop.food_items?.length || 0})
+                      </h4>
 
-                    {shop.food_items?.length > 0 ? (
-                      <div className="space-y-3">
-                        {shop.food_items.map(item => (
-                          <div
-                            key={item.id}
-                            className="flex items-center gap-3 bg-white border border-gray-100 rounded-2xl p-3"
-                          >
-                            {item.image_url ? (
-                              <img
-                                src={getImageUrl(item.image_url)}
-                                alt={item.name}
-                                className="w-16 h-16 rounded-xl object-cover"
-                              />
-                            ) : (
-                              <div className="w-16 h-16 rounded-xl bg-gray-100 flex items-center justify-center">
-                                <Store size={20} className="text-gray-400" />
-                              </div>
-                            )}
-
-                            <div className="flex-1 min-w-0">
-                              <p className="font-bold text-sm text-gray-900">{item.name}</p>
-                              {item.description && (
-                                <p className="text-xs text-gray-500 mt-1 line-clamp-2">
-                                  {item.description}
-                                </p>
+                      {shop.food_items?.length > 0 ? (
+                        <div className="space-y-3">
+                          {shop.food_items.map(item => (
+                            <div
+                              key={item.id}
+                              className="flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-[#111c30] p-3"
+                            >
+                              {item.image_url ? (
+                                <img
+                                  src={getImageUrl(item.image_url)}
+                                  alt={item.name}
+                                  className="h-16 w-16 shrink-0 rounded-xl object-cover"
+                                />
+                              ) : (
+                                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-white/[0.07] bg-white/[0.04]">
+                                  <Store size={20} className="text-slate-500" />
+                                </div>
                               )}
-                              <div className="flex flex-wrap items-center gap-2 mt-2">
-                                <span className="font-extrabold text-orange-600 text-sm">
-                                  &#2547;{item.final_price ?? item.price}
-                                </span>
-                                {Number(item.discount_percent) > 0 && (
-                                  <span className="text-xs text-gray-400 line-through">
-                                    &#2547;{item.price}
-                                  </span>
-                                )}
-                                {Number(item.discount_percent) > 0 && (
-                                  <span className="text-xs text-green-700">
-                                    {item.discount_percent}% off
-                                  </span>
-                                )}
-                              </div>
-                            </div>
 
-                            <span className={`text-xs font-semibold ${Number(item.is_available) === 1 ? 'text-green-600' : 'text-red-500'}`}>
-                              {Number(item.is_available) === 1 ? 'Available' : 'Unavailable'}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="text-sm text-gray-400">
-                        This shop has not added any menu items yet.
-                      </p>
-                    )}
-                  </div>
+                              <div className="min-w-0 flex-1">
+                                <p className="text-sm font-bold text-slate-200">
+                                  {item.name}
+                                </p>
+
+                                {item.description && (
+                                  <p className="mt-1 line-clamp-2 text-xs text-slate-500">
+                                    {item.description}
+                                  </p>
+                                )}
+
+                                <div className="mt-2 flex flex-wrap items-center gap-2">
+                                  <span className="text-sm font-extrabold text-cyan-300">
+                                    ৳{item.final_price ?? item.price}
+                                  </span>
+
+                                  {Number(item.discount_percent) > 0 && (
+                                    <span className="text-xs text-slate-500 line-through">
+                                      ৳{item.price}
+                                    </span>
+                                  )}
+
+                                  {Number(item.discount_percent) > 0 && (
+                                    <span className="text-xs font-semibold text-emerald-400">
+                                      {item.discount_percent}% off
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+
+                              <span
+                                className={`shrink-0 text-[10px] font-bold ${
+                                  Number(item.is_available) === 1
+                                    ? 'text-emerald-400'
+                                    : 'text-rose-400'
+                                }`}
+                              >
+                                {Number(item.is_available) === 1
+                                  ? 'Available'
+                                  : 'Unavailable'}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-sm text-slate-500">
+                          This shop has not added any menu items yet.
+                        </p>
+                      )}
+                    </div>
                   )}
                 </article>
               )
             })}
           </div>
         ) : (
-          <div className="bg-white border border-gray-100 rounded-3xl py-12 px-6 text-center shadow-sm">
-            <Store size={30} className="text-orange-400 mx-auto mb-3" />
-            <h3 className="font-bold text-gray-900">No participant shops yet</h3>
-            <p className="text-sm text-gray-500 mt-2">
+          <div className="rounded-3xl border border-white/[0.08] bg-[#111c30] px-6 py-16 text-center shadow-lg shadow-black/10">
+            <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-cyan-400/20 bg-cyan-400/10">
+              <Store size={30} className="text-cyan-300" />
+            </span>
+
+            <h3 className="text-xl font-extrabold text-white">
+              No participant shops yet
+            </h3>
+
+            <p className="mx-auto mt-2 max-w-sm text-sm text-slate-400">
               Event participant shops will appear here once participants are added.
             </p>
           </div>
