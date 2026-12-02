@@ -1,4 +1,4 @@
-
+﻿
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import {
@@ -24,6 +24,7 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { getImageUrl } from '../../utils/imageUrl'
 
 const publicLinks = [
   { to: '/', label: 'Reviews', icon: Home },
@@ -89,7 +90,6 @@ export default function Navbar() {
 
   const SidebarContent = () => (
     <>
-      {/* Brand */}
       <Link
         to="/"
         onClick={closeMenu}
@@ -117,14 +117,12 @@ export default function Navbar() {
         </div>
       </Link>
 
-      {/* Navigation Heading */}
       <div className="mb-3 shrink-0 px-3">
         <p className="text-[10px] font-bold uppercase tracking-[1.8px] text-slate-600">
           Main Menu
         </p>
       </div>
 
-      {/* Navigation Links */}
       <nav className="flex shrink-0 flex-col gap-1.5">
         {links.map((link) => {
           const Icon = link.icon
@@ -158,7 +156,6 @@ export default function Navbar() {
         })}
       </nav>
 
-      {/* Bottom Section */}
       <div className="mt-auto shrink-0 pt-6">
         <div className="mb-4 overflow-hidden rounded-2xl border border-teal-400/10 bg-gradient-to-br from-[#153346] to-[#14243a] p-3.5">
           <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl border border-teal-400/20 bg-teal-400/10 text-teal-300">
@@ -177,8 +174,16 @@ export default function Navbar() {
         {user ? (
           <div className="space-y-3">
             <div className="flex items-center gap-3 rounded-2xl border border-slate-700/70 bg-[#142238] p-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-teal-400/20 bg-teal-400/10 text-teal-300">
-                <UserCircle size={22} />
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-teal-400/20 bg-teal-400/10 text-teal-300">
+                {user.avatar_url ? (
+                  <img
+                    src={getImageUrl(user.avatar_url)}
+                    alt="Profile"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <UserCircle size={22} />
+                )}
               </div>
 
               <div className="min-w-0 flex-1">
@@ -231,12 +236,10 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Desktop Fixed Sidebar */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden h-screen w-[270px] flex-col overflow-x-hidden overflow-y-auto overscroll-contain border-r border-slate-700/60 bg-[#0b1423]/95 px-4 py-5 shadow-[8px_0_30px_rgba(0,0,0,0.18)] backdrop-blur-2xl lg:flex">
         <SidebarContent />
       </aside>
 
-      {/* Mobile Topbar */}
       <header className="sticky top-0 z-40 flex h-[68px] items-center justify-between border-b border-slate-700/60 bg-[#0b1423]/95 px-4 shadow-lg backdrop-blur-2xl lg:hidden">
         <Link to="/" onClick={closeMenu} className="flex items-center gap-2.5">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-teal-400 to-teal-700 text-[#052b2a]">
@@ -259,7 +262,6 @@ export default function Navbar() {
         </button>
       </header>
 
-      {/* Mobile Overlay */}
       {mobileOpen && (
         <button
           type="button"
@@ -269,7 +271,6 @@ export default function Navbar() {
         />
       )}
 
-      {/* Mobile Sidebar Drawer */}
       <aside
         className={`fixed inset-y-0 left-0 z-50 flex h-screen w-[285px] flex-col overflow-x-hidden overflow-y-auto overscroll-contain border-r border-slate-700/70 bg-[#0b1423] px-4 py-5 shadow-2xl transition-transform duration-300 lg:hidden ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'

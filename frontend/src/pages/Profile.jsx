@@ -1,5 +1,5 @@
-
-import { useEffect, useState } from 'react'
+﻿
+import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import {
@@ -21,6 +21,8 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import api from '../api/axios'
+import { useAuth } from '../context/AuthContext'
+import { getImageUrl } from '../utils/imageUrl'
 
 function SectionTitle({ icon: Icon, title, description }) {
   return (
@@ -97,6 +99,7 @@ function FormField({
 
 export default function Profile() {
   const navigate = useNavigate()
+  const { updateUser } = useAuth()
 
   const [profile, setProfile] = useState({
     id: '',
@@ -111,6 +114,8 @@ export default function Profile() {
   const [editing, setEditing] = useState(false)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [selectedImage, setSelectedImage] = useState(null)
+  const [previewImage, setPreviewImage] = useState('')
 
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: '',
@@ -122,15 +127,21 @@ export default function Profile() {
   const [showPasswordForm, setShowPasswordForm] = useState(false)
 
   useEffect(() => {
-    fetchProfile()
-  }, [])
+    return () => {
+      if (previewImage.startsWith('blob:')) {
+        URL.revokeObjectURL(previewImage)
+      }
+    }
+  }, [previewImage])
 
-  const fetchProfile = async () => {
+  const fetchProfile = useCallback(async () => {
     try {
       setLoading(true)
 
       const response = await api.get('/users/me')
       const user = response.data.user
+
+      updateUser(user)
 
       setProfile({
         id: user.id,
@@ -148,13 +159,40 @@ export default function Profile() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [updateUser])
+
+  useEffect(() => {
+    fetchProfile()
+  }, [fetchProfile])
 
   const handleChange = (e) => {
-    setProfile((current) => ({
+    setProfile(current => ({
       ...current,
       [e.target.name]: e.target.value,
     }))
+  }
+
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0]
+
+    if (!file) return
+
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
+
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Only JPG, PNG and WEBP images are allowed.')
+      e.target.value = ''
+      return
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Profile image must be 5 MB or smaller.')
+      e.target.value = ''
+      return
+    }
+
+    setSelectedImage(file)
+    setPreviewImage(URL.createObjectURL(file))
   }
 
   const handleSave = async () => {
@@ -166,14 +204,19 @@ export default function Profile() {
     try {
       setSaving(true)
 
-      const response = await api.put('/users/me', {
-        name: profile.name.trim(),
-        avatar_url: profile.avatar_url.trim() || null,
-      })
+      const formData = new FormData()
+      formData.append('name', profile.name.trim())
 
+      if (selectedImage) {
+        formData.append('image', selectedImage)
+      }
+
+      const response = await api.put('/users/me', formData)
       const user = response.data.user
 
-      setProfile((current) => ({
+      updateUser(user)
+
+      setProfile(current => ({
         ...current,
         name: user.name,
         email: user.email,
@@ -182,7 +225,10 @@ export default function Profile() {
         avatar_url: user.avatar_url || '',
       }))
 
+      setSelectedImage(null)
+      setPreviewImage('')
       setEditing(false)
+
       toast.success('Profile updated successfully.')
     } catch (error) {
       toast.error(
@@ -194,12 +240,14 @@ export default function Profile() {
   }
 
   const handleCancel = () => {
+    setSelectedImage(null)
+    setPreviewImage('')
     fetchProfile()
     setEditing(false)
   }
 
   const handlePasswordChange = (e) => {
-    setPasswordForm((current) => ({
+    setPasswordForm(current => ({
       ...current,
       [e.target.name]: e.target.value,
     }))
@@ -272,7 +320,7 @@ export default function Profile() {
   const formattedRole = profile.role
     ? profile.role
         .replace('_', ' ')
-        .replace(/\b\w/g, (letter) => letter.toUpperCase())
+        .replace(/\b\w/g, letter => letter.toUpperCase())
     : 'CampusBite User'
 
   if (loading) {
@@ -284,9 +332,11 @@ export default function Profile() {
             className="animate-spin text-teal-400"
           />
         </div>
+
         <p className="mt-5 text-sm font-semibold text-slate-200">
           Loading your profile
         </p>
+
         <p className="mt-1 text-xs text-slate-500">
           Please wait a moment...
         </p>
@@ -331,7 +381,7 @@ export default function Profile() {
         </div>
       </div>
 
-      {/* PROFILE HEADER */}
+      {/* Profile Header */}
       <div className="relative mb-7 overflow-hidden rounded-3xl border border-teal-400/15 bg-slate-900/80 shadow-2xl shadow-black/20">
         <div className="relative h-36 overflow-hidden bg-gradient-to-br from-slate-950 via-teal-950 to-cyan-950 sm:h-48">
           <div className="absolute inset-0 bg-gradient-to-r from-teal-500/10 via-transparent to-violet-500/10" />
@@ -350,17 +400,17 @@ export default function Profile() {
           <div className="-mt-14 flex flex-wrap items-end justify-between gap-4 sm:-mt-16">
             <div className="relative">
               <div className="relative flex h-28 w-28 items-center justify-center overflow-hidden rounded-[28px] border-[5px] border-slate-900 bg-gradient-to-br from-teal-500/20 to-cyan-500/20 shadow-xl shadow-black/30 sm:h-32 sm:w-32">
-                <User size={52} className="text-teal-300" />
-
-                {profile.avatar_url && (
+                {previewImage || profile.avatar_url ? (
                   <img
-                    src={profile.avatar_url}
+                    src={previewImage || getImageUrl(profile.avatar_url)}
                     alt="Profile"
                     className="absolute inset-0 h-full w-full rounded-[23px] object-cover"
-                    onError={(e) => {
+                    onError={e => {
                       e.currentTarget.style.display = 'none'
                     }}
                   />
+                ) : (
+                  <User size={52} className="text-teal-300" />
                 )}
               </div>
 
@@ -439,7 +489,7 @@ export default function Profile() {
       </div>
 
       <div className="grid gap-7">
-        {/* PERSONAL INFORMATION */}
+        {/* Personal Information */}
         <section className="rounded-3xl border border-slate-700/70 bg-slate-900/75 p-5 shadow-xl shadow-black/10 sm:p-8">
           <SectionTitle
             icon={User}
@@ -469,16 +519,33 @@ export default function Profile() {
 
             {editing && (
               <div className="sm:col-span-2">
-                <FormField
-                  label="Profile Image URL"
-                  icon={Camera}
-                  name="avatar_url"
-                  type="url"
-                  value={profile.avatar_url}
-                  onChange={handleChange}
-                  placeholder="https://example.com/profile.jpg"
-                  helper="Enter a publicly accessible image URL."
-                />
+                <label className="mb-2 block text-sm font-semibold text-slate-300">
+                  Profile Photo
+                </label>
+
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <label className="flex w-fit cursor-pointer items-center gap-2 rounded-xl border border-slate-700 bg-slate-950/70 px-4 py-3 text-sm font-semibold text-slate-300 transition hover:border-teal-400/40 hover:bg-teal-400/10 hover:text-teal-300">
+                    <Camera size={18} className="text-teal-400" />
+                    Choose Photo
+
+                    <input
+                      type="file"
+                      accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                      onChange={handleImageChange}
+                      className="hidden"
+                    />
+                  </label>
+
+                  {selectedImage && (
+                    <span className="break-all text-sm text-slate-400">
+                      {selectedImage.name}
+                    </span>
+                  )}
+                </div>
+
+                <p className="mt-2 text-xs text-slate-500">
+                  JPG, PNG or WEBP. Maximum file size: 5 MB.
+                </p>
               </div>
             )}
 
@@ -502,20 +569,21 @@ export default function Profile() {
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-cyan-400/20 bg-cyan-400/10 text-cyan-300">
                 <Sparkles size={17} />
               </div>
+
               <div>
                 <p className="text-sm font-bold text-slate-200">
                   Editing your profile
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                  Update your name or profile image URL. Your email
-                  address and account role cannot be edited here.
+                  Update your name or upload a new profile photo.
+                  Your email address and account role cannot be edited here.
                 </p>
               </div>
             </div>
           )}
         </section>
 
-        {/* PASSWORD & SECURITY */}
+        {/* Password & Security */}
         <section className="overflow-hidden rounded-3xl border border-slate-700/70 bg-slate-900/75 shadow-xl shadow-black/10">
           <div className="p-5 sm:p-8">
             <div className="flex flex-wrap items-start justify-between gap-4">
@@ -549,7 +617,7 @@ export default function Profile() {
               <button
                 type="button"
                 onClick={() =>
-                  setShowPasswordForm((current) => !current)
+                  setShowPasswordForm(current => !current)
                 }
                 className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-teal-400/25 bg-teal-400/10 px-4 py-2.5 text-sm font-bold text-teal-300 transition hover:border-teal-400/50 hover:bg-teal-400/15"
               >
@@ -624,10 +692,7 @@ export default function Profile() {
                     className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-teal-950/30 transition hover:from-teal-500 hover:to-cyan-500 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {changingPassword ? (
-                      <LoaderCircle
-                        size={17}
-                        className="animate-spin"
-                      />
+                      <LoaderCircle size={17} className="animate-spin" />
                     ) : (
                       <Save size={17} />
                     )}

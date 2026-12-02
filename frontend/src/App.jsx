@@ -1,4 +1,4 @@
-﻿
+
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 
@@ -19,6 +19,7 @@ import ShopDetails from './pages/ShopDetails'
 import Events from './pages/Events'
 import Announcements from './pages/Announcements'
 import EventDetails from './pages/EventDetails'
+import ManageEventShop from './pages/ManageEventShop'
 
 import CreateReview from './pages/CreateReview'
 import Favorites from './pages/Favorites'
@@ -79,6 +80,20 @@ export default function App() {
           >
             <Route path="/announcements" element={<Announcements />} />
           </Route>
+          {/* Protected Event Shop Management Route */}
+          <Route
+            element={
+              <ProtectedRoute allowedRoles={['student', 'shop_owner']}>
+                <PublicLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route
+              path="/events/:eventId/my-shop"
+              element={<ManageEventShop />}
+            />
+          </Route>
+
           {/* Student Routes */}
           <Route
             element={
@@ -134,4 +149,3 @@ export default function App() {
     </BrowserRouter>
   )
 }
-
