@@ -41,7 +41,7 @@ function FavoriteImage({ item }) {
   const Icon = item.type === 'shop' ? Store : Utensils
 
   return (
-    <div className="relative flex h-52 items-center justify-center overflow-hidden bg-gradient-to-br from-orange-50 via-orange-100 to-amber-50">
+    <div className="relative flex h-52 items-center justify-center overflow-hidden bg-gradient-to-br from-[#172d40] via-[#17243a] to-[#252044]">
       {imageUrl && !imageFailed ? (
         <img
           src={imageUrl}
@@ -51,15 +51,15 @@ function FavoriteImage({ item }) {
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center">
-          <div className="flex h-24 w-24 items-center justify-center rounded-[30px] bg-white/80 text-orange-400 shadow-sm">
+          <div className="flex h-24 w-24 items-center justify-center rounded-[30px] border border-cyan-300/10 bg-white/[0.06] text-cyan-300 shadow-xl">
             <Icon size={43} strokeWidth={1.5} />
           </div>
         </div>
       )}
 
-      <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-black/10" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#081321]/70 via-transparent to-[#081321]/20" />
 
-      <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/70 bg-white/95 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-gray-700 shadow-sm backdrop-blur">
+      <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#101e30]/85 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-200 shadow-sm backdrop-blur">
         {item.type === 'shop' ? (
           <Store size={12} />
         ) : (
@@ -68,8 +68,8 @@ function FavoriteImage({ item }) {
         {item.type === 'shop' ? 'Shop' : 'Food'}
       </span>
 
-      <div className="absolute bottom-4 left-4 flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-red-500 shadow-sm">
-        <Heart size={13} className="fill-red-500" />
+      <div className="absolute bottom-4 left-4 flex items-center gap-1.5 rounded-full border border-rose-400/20 bg-[#101e30]/90 px-3 py-1.5 text-xs font-bold text-rose-300 shadow-sm backdrop-blur">
+        <Heart size={13} className="fill-rose-400" />
         Saved
       </div>
     </div>
@@ -80,7 +80,7 @@ function FavoriteCard({ item, removing, onRemove, onView }) {
   const key = `${item.type}-${item.id}`
 
   return (
-    <article className="group overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-orange-100 hover:shadow-xl hover:shadow-orange-100/40">
+    <article className="group overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111e30] shadow-lg shadow-black/10 transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/20 hover:shadow-xl hover:shadow-cyan-950/20">
       <div className="relative">
         <FavoriteImage item={item} />
 
@@ -89,7 +89,7 @@ function FavoriteCard({ item, removing, onRemove, onView }) {
           disabled={removing === key}
           title="Remove from favorites"
           aria-label={`Remove ${item.name} from favorites`}
-          className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/70 bg-white/95 text-red-500 shadow-sm transition hover:scale-105 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+          className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#101e30]/90 text-rose-400 shadow-sm backdrop-blur transition hover:scale-105 hover:bg-rose-500/15 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {removing === key ? (
             <LoaderCircle size={18} className="animate-spin" />
@@ -102,55 +102,52 @@ function FavoriteCard({ item, removing, onRemove, onView }) {
       <div className="p-5 sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="truncate text-lg font-extrabold tracking-tight text-gray-900 transition group-hover:text-orange-600">
+            <h3 className="truncate text-lg font-extrabold tracking-tight text-white transition group-hover:text-cyan-300">
               {item.name}
             </h3>
 
             {item.type === 'shop' ? (
-              <p className="mt-2 flex items-center gap-1.5 text-xs text-gray-500">
-                <MapPin size={14} className="shrink-0 text-orange-500" />
+              <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-400">
+                <MapPin size={14} className="shrink-0 text-teal-400" />
                 <span className="truncate">
                   {item.location || 'Location not available'}
                 </span>
               </p>
             ) : (
-              <p className="mt-2 truncate text-xs font-medium text-gray-500">
-                From <span className="text-orange-600">{item.shop}</span>
+              <p className="mt-2 truncate text-xs font-medium text-slate-400">
+                From <span className="text-cyan-300">{item.shop}</span>
               </p>
             )}
           </div>
 
           {Number(item.rating) > 0 && (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs font-bold text-gray-800">
-              <Star
-                size={13}
-                className="fill-amber-400 text-amber-400"
-              />
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-amber-400/15 bg-amber-400/10 px-2.5 py-1.5 text-xs font-bold text-amber-300">
+              <Star size={13} className="fill-amber-400 text-amber-400" />
               {Number(item.rating).toFixed(1)}
             </span>
           )}
         </div>
 
-        <p className="mt-4 min-h-[42px] text-sm leading-relaxed text-gray-500">
+        <p className="mt-4 min-h-[42px] text-sm leading-relaxed text-slate-400">
           {item.description || 'No description available.'}
         </p>
 
         {item.type === 'food' && (
-          <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-4">
+          <div className="mt-4 flex items-center justify-between border-t border-white/[0.07] pt-4">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                 Price
               </p>
-              <p className="mt-1 text-xl font-black text-gray-900">
+              <p className="mt-1 text-xl font-black text-white">
                 ৳{Number(item.price || 0).toFixed(2)}
               </p>
             </div>
 
             <span
-              className={`rounded-full px-3 py-1.5 text-[11px] font-bold ${
+              className={`rounded-full border px-3 py-1.5 text-[11px] font-bold ${
                 item.isAvailable
-                  ? 'bg-green-50 text-green-700'
-                  : 'bg-red-50 text-red-600'
+                  ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300'
+                  : 'border-rose-400/20 bg-rose-400/10 text-rose-300'
               }`}
             >
               {item.isAvailable ? 'Available' : 'Unavailable'}
@@ -159,8 +156,8 @@ function FavoriteCard({ item, removing, onRemove, onView }) {
         )}
 
         {item.type === 'shop' && (
-          <div className="mt-4 border-t border-gray-100 pt-4">
-            <p className="text-xs font-medium text-gray-400">
+          <div className="mt-4 border-t border-white/[0.07] pt-4">
+            <p className="text-xs font-medium text-slate-500">
               Saved to your favorite shops
             </p>
           </div>
@@ -168,7 +165,7 @@ function FavoriteCard({ item, removing, onRemove, onView }) {
 
         <button
           onClick={() => onView(item)}
-          className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gray-900 px-4 py-3 text-sm font-bold text-white transition-all hover:bg-orange-500"
+          className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-teal-500/10 transition-all hover:-translate-y-0.5 hover:brightness-110"
         >
           {item.type === 'shop' ? 'View Shop' : 'View Food Shop'}
           <ArrowRight
@@ -187,14 +184,14 @@ function FavoriteSkeleton() {
       {[1, 2, 3].map((item) => (
         <div
           key={item}
-          className="overflow-hidden rounded-3xl border border-gray-100 bg-white"
+          className="overflow-hidden rounded-3xl border border-white/[0.07] bg-[#111e30]"
         >
-          <div className="h-52 animate-pulse bg-gray-100" />
+          <div className="h-52 animate-pulse bg-white/[0.05]" />
           <div className="space-y-4 p-6">
-            <div className="h-5 w-3/4 animate-pulse rounded-lg bg-gray-100" />
-            <div className="h-3 w-1/2 animate-pulse rounded-lg bg-gray-100" />
-            <div className="h-10 animate-pulse rounded-lg bg-gray-100" />
-            <div className="h-11 animate-pulse rounded-xl bg-gray-100" />
+            <div className="h-5 w-3/4 animate-pulse rounded-lg bg-white/[0.06]" />
+            <div className="h-3 w-1/2 animate-pulse rounded-lg bg-white/[0.06]" />
+            <div className="h-10 animate-pulse rounded-lg bg-white/[0.06]" />
+            <div className="h-11 animate-pulse rounded-xl bg-white/[0.06]" />
           </div>
         </div>
       ))}
@@ -204,20 +201,16 @@ function FavoriteSkeleton() {
 
 function EmptyFavorites({ search, onExplore, onReset }) {
   return (
-    <div className="rounded-3xl border border-dashed border-gray-200 bg-white px-5 py-16 text-center sm:py-20">
-      <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-[28px] bg-orange-50 text-orange-400">
-        {search ? (
-          <Search size={34} />
-        ) : (
-          <ShoppingBag size={34} />
-        )}
+    <div className="rounded-3xl border border-dashed border-white/10 bg-[#111e30]/80 px-5 py-16 text-center sm:py-20">
+      <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-[28px] border border-cyan-400/10 bg-gradient-to-br from-cyan-400/10 to-violet-500/10 text-cyan-300">
+        {search ? <Search size={34} /> : <ShoppingBag size={34} />}
       </div>
 
-      <h3 className="mt-6 text-xl font-extrabold tracking-tight text-gray-900">
+      <h3 className="mt-6 text-xl font-extrabold tracking-tight text-white">
         {search ? 'No matching favorites' : 'Your favorites are waiting'}
       </h3>
 
-      <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-gray-500">
+      <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-slate-400">
         {search
           ? 'We could not find anything matching your search. Try another keyword.'
           : 'Save your favorite shops and delicious food items to find them easily whenever you need.'}
@@ -227,7 +220,7 @@ function EmptyFavorites({ search, onExplore, onReset }) {
         {search && (
           <button
             onClick={onReset}
-            className="rounded-xl border border-gray-200 px-5 py-3 text-sm font-bold text-gray-600 transition hover:bg-gray-50"
+            className="rounded-xl border border-white/10 px-5 py-3 text-sm font-bold text-slate-300 transition hover:bg-white/[0.06]"
           >
             Clear Search
           </button>
@@ -235,7 +228,7 @@ function EmptyFavorites({ search, onExplore, onReset }) {
 
         <button
           onClick={onExplore}
-          className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-orange-100 transition hover:-translate-y-0.5 hover:bg-orange-600"
+          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-teal-500/10 transition hover:-translate-y-0.5 hover:brightness-110"
         >
           Explore Shops
           <ArrowRight size={16} />
@@ -370,55 +363,57 @@ export default function Favorites() {
   ]
 
   return (
-    <div className="mx-auto max-w-6xl pb-12">
-      <section className="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-br from-gray-950 via-gray-900 to-orange-950 px-6 py-9 shadow-xl shadow-gray-900/10 sm:px-9 sm:py-11">
-        <div className="absolute -right-20 -top-28 h-80 w-80 rounded-full border-[45px] border-white/[0.04]" />
-        <div className="absolute -bottom-32 right-1/4 h-72 w-72 rounded-full bg-orange-500/10 blur-3xl" />
+    <div className="mx-auto max-w-6xl pb-12 text-slate-100">
+      {/* HERO */}
+      <section className="relative mb-8 overflow-hidden rounded-3xl border border-cyan-400/10 bg-gradient-to-br from-[#102b3c] via-[#10243a] to-[#241b43] px-6 py-9 shadow-xl shadow-black/20 sm:px-9 sm:py-11">
+        <div className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full border-[45px] border-white/[0.04]" />
+        <div className="pointer-events-none absolute -bottom-32 right-1/4 h-72 w-72 rounded-full bg-teal-400/10 blur-3xl" />
 
         <div className="relative z-10 flex flex-col justify-between gap-7 sm:flex-row sm:items-center">
           <div className="max-w-xl">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-orange-200">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-cyan-300/15 bg-cyan-300/10 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-cyan-200">
               <Sparkles size={13} />
               Your Personal Collection
             </div>
 
             <h1 className="text-3xl font-black tracking-tight text-white sm:text-4xl">
-              My Favorites<span className="text-orange-400">.</span>
+              My Favorites<span className="text-teal-400">.</span>
             </h1>
 
-            <p className="mt-3 text-sm leading-relaxed text-gray-300 sm:text-base">
+            <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
               All the shops and delicious food you love, saved in one
               place. Find your next favorite anytime.
             </p>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3 text-sm text-gray-300">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-3.5 py-2">
-                <Heart size={15} className="fill-orange-400 text-orange-400" />
+            <div className="mt-6 flex flex-wrap items-center gap-3 text-sm text-slate-300">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.07] px-3.5 py-2">
+                <Heart size={15} className="fill-rose-400 text-rose-400" />
                 {counts.all} Saved Items
               </span>
 
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-3.5 py-2">
-                <Store size={15} />
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.07] px-3.5 py-2">
+                <Store size={15} className="text-cyan-300" />
                 {counts.shop} Shops
               </span>
 
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-3.5 py-2">
-                <Utensils size={15} />
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.07] px-3.5 py-2">
+                <Utensils size={15} className="text-teal-300" />
                 {counts.food} Food Items
               </span>
             </div>
           </div>
 
-          <div className="hidden h-36 w-36 shrink-0 items-center justify-center rounded-[36px] border border-white/10 bg-white/[0.07] text-orange-300 shadow-2xl backdrop-blur sm:flex">
-            <Heart size={68} strokeWidth={1.3} className="fill-orange-400/20" />
+          <div className="hidden h-36 w-36 shrink-0 items-center justify-center rounded-[36px] border border-white/10 bg-white/[0.07] text-rose-300 shadow-2xl backdrop-blur sm:flex">
+            <Heart size={68} strokeWidth={1.3} className="fill-rose-400/20" />
           </div>
         </div>
       </section>
 
-      <section className="mb-7 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-5">
+      {/* SEARCH AND FILTERS */}
+      <section className="mb-7 rounded-2xl border border-white/[0.08] bg-[#111e30] p-4 shadow-lg shadow-black/10 sm:p-5">
         <div className="relative">
           <Search
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
             size={19}
           />
 
@@ -427,14 +422,14 @@ export default function Favorites() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search shops, food items, locations..."
-            className="w-full rounded-xl border border-gray-200 bg-gray-50/70 py-3.5 pl-12 pr-12 text-sm outline-none transition focus:border-orange-400 focus:bg-white focus:ring-4 focus:ring-orange-100/70"
+            className="w-full rounded-xl border border-white/[0.09] bg-[#0c1929] py-3.5 pl-12 pr-12 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-400/40 focus:ring-4 focus:ring-cyan-400/10"
           />
 
           {search && (
             <button
               onClick={() => setSearch('')}
               aria-label="Clear search"
-              className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+              className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-500 transition hover:bg-white/[0.06] hover:text-white"
             >
               <X size={17} />
             </button>
@@ -452,8 +447,8 @@ export default function Favorites() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all ${
                   selected
-                    ? 'bg-orange-500 text-white shadow-md shadow-orange-200'
-                    : 'border border-gray-200 bg-white text-gray-600 hover:border-orange-200 hover:bg-orange-50 hover:text-orange-600'
+                    ? 'bg-gradient-to-r from-cyan-500 to-teal-500 text-white shadow-md shadow-teal-500/15'
+                    : 'border border-white/[0.08] bg-white/[0.02] text-slate-400 hover:border-cyan-400/20 hover:bg-cyan-400/5 hover:text-cyan-300'
                 }`}
               >
                 <Icon
@@ -465,7 +460,7 @@ export default function Favorites() {
                   className={`rounded-md px-1.5 py-0.5 text-[10px] font-extrabold ${
                     selected
                       ? 'bg-white/20 text-white'
-                      : 'bg-gray-100 text-gray-500'
+                      : 'bg-white/[0.06] text-slate-400'
                   }`}
                 >
                   {counts[tab.id]}
@@ -476,16 +471,17 @@ export default function Favorites() {
         </div>
       </section>
 
+      {/* COLLECTION HEADER */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-extrabold tracking-tight text-gray-900">
+          <h2 className="text-lg font-extrabold tracking-tight text-white">
             {activeTab === 'all'
               ? 'Your Saved Collection'
               : activeTab === 'shop'
                 ? 'Favorite Shops'
                 : 'Favorite Food Items'}
           </h2>
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-1 text-xs text-slate-500">
             {loading
               ? 'Getting your saved items...'
               : `${filteredFavorites.length} ${
@@ -494,12 +490,13 @@ export default function Favorites() {
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-2 text-xs font-semibold text-gray-400">
-          <Bookmark size={15} />
+        <div className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500">
+          <Bookmark size={15} className="text-cyan-400" />
           Saved by you
         </div>
       </div>
 
+      {/* FAVORITES GRID */}
       {loading ? (
         <FavoriteSkeleton />
       ) : filteredFavorites.length > 0 ? (
@@ -529,17 +526,18 @@ export default function Favorites() {
         />
       )}
 
+      {/* FOOTER CTA */}
       {!loading && favorites.length > 0 && (
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-orange-100 bg-orange-50/60 px-5 py-4">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cyan-400/10 bg-gradient-to-r from-[#142b3c] to-[#19243b] px-5 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-orange-500 shadow-sm">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-400/10 bg-cyan-400/10 text-cyan-300">
               <Package size={19} />
             </div>
             <div>
-              <p className="text-sm font-bold text-gray-800">
+              <p className="text-sm font-bold text-white">
                 Looking for something new?
               </p>
-              <p className="mt-0.5 text-xs text-gray-500">
+              <p className="mt-0.5 text-xs text-slate-400">
                 Discover more shops and food around your campus.
               </p>
             </div>
@@ -547,7 +545,7 @@ export default function Favorites() {
 
           <button
             onClick={() => navigate('/shops')}
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-orange-600 transition hover:text-orange-700"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-cyan-300 transition hover:text-teal-300"
           >
             Explore Shops
             <ChevronRight size={17} />

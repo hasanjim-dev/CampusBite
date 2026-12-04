@@ -20,12 +20,14 @@ import {
   Eye,
   EyeOff,
   Sparkles,
-  ArrowUpRight,
   Send,
-  Clock3,
   ShieldCheck,
   FileImage,
   CircleCheck,
+  Clock3,
+  ArrowUpRight,
+  Layers,
+  FileCheck2,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../api/axios'
@@ -68,7 +70,7 @@ function formatDate(date) {
 }
 
 function getInitials(name) {
-  if (!name) return 'S'
+  if (!name) return 'CB'
 
   return name
     .split(' ')
@@ -140,15 +142,17 @@ function AttachmentItem({ attachment }) {
 
   if (loading) {
     return (
-      <div className="flex items-center gap-3 rounded-2xl border border-gray-100 bg-gray-50 p-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
+      <div className="flex items-center gap-3 rounded-2xl border border-slate-700/70 bg-slate-900/70 p-4">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cyan-400/10 text-cyan-300">
           <LoaderCircle size={19} className="animate-spin" />
         </div>
         <div className="min-w-0">
-          <p className="truncate text-sm font-bold text-gray-700">
+          <p className="truncate text-sm font-bold text-slate-200">
             {fileName}
           </p>
-          <p className="mt-1 text-xs text-gray-400">Loading attachment...</p>
+          <p className="mt-1 text-xs text-slate-500">
+            Loading attachment...
+          </p>
         </div>
       </div>
     )
@@ -156,34 +160,41 @@ function AttachmentItem({ attachment }) {
 
   if (error || !fileUrl) {
     return (
-      <div className="rounded-2xl border border-red-100 bg-red-50 p-4 text-sm text-red-600">
+      <div className="rounded-2xl border border-red-500/20 bg-red-500/5 p-4 text-sm text-red-300">
         <p className="font-bold">{fileName}</p>
-        <p className="mt-1 text-xs">{error || 'Attachment unavailable.'}</p>
+        <p className="mt-1 text-xs text-red-300/70">
+          {error || 'Attachment unavailable.'}
+        </p>
       </div>
     )
   }
 
   return (
-    <div className="group overflow-hidden rounded-2xl border border-gray-100 bg-white transition hover:border-orange-200 hover:shadow-md">
+    <div className="group overflow-hidden rounded-2xl border border-slate-700/70 bg-slate-900/70 transition hover:border-cyan-400/30 hover:shadow-lg hover:shadow-cyan-950/20">
       {isImage ? (
-        <a href={fileUrl} target="_blank" rel="noreferrer">
+        <a
+          href={fileUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="block overflow-hidden bg-slate-950"
+        >
           <img
             src={fileUrl}
             alt={fileName}
-            className="max-h-72 w-full bg-gray-50 object-contain transition duration-500 group-hover:scale-[1.01]"
+            className="max-h-72 w-full object-contain transition duration-500 group-hover:scale-[1.02]"
           />
         </a>
       ) : (
-        <div className="flex items-center gap-3 bg-gradient-to-r from-red-50 to-orange-50 p-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-600">
+        <div className="flex items-center gap-3 bg-gradient-to-r from-red-500/10 to-violet-500/10 p-4">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-red-400/10 text-red-300">
             <FileText size={23} />
           </div>
 
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-bold text-gray-800">
+            <p className="truncate text-sm font-bold text-slate-200">
               {fileName}
             </p>
-            <p className="mt-1 text-xs font-medium text-gray-500">
+            <p className="mt-1 text-xs font-medium text-slate-500">
               PDF document
             </p>
           </div>
@@ -192,7 +203,7 @@ function AttachmentItem({ attachment }) {
             href={fileUrl}
             target="_blank"
             rel="noreferrer"
-            className="rounded-xl bg-white p-2.5 text-gray-500 shadow-sm transition hover:text-orange-600"
+            className="rounded-xl border border-slate-700 bg-slate-800 p-2.5 text-slate-400 transition hover:border-cyan-400/30 hover:text-cyan-300"
             title="Open PDF"
           >
             <ExternalLink size={17} />
@@ -200,14 +211,14 @@ function AttachmentItem({ attachment }) {
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-2 border-t border-gray-100 px-3 py-3">
+      <div className="flex items-center justify-between gap-2 border-t border-slate-700/60 px-3 py-3">
         <div className="flex min-w-0 items-center gap-2">
           {isImage ? (
-            <ImageIcon size={15} className="shrink-0 text-emerald-500" />
+            <ImageIcon size={15} className="shrink-0 text-emerald-400" />
           ) : (
-            <FileText size={15} className="shrink-0 text-red-500" />
+            <FileText size={15} className="shrink-0 text-red-400" />
           )}
-          <span className="truncate text-xs font-medium text-gray-500">
+          <span className="truncate text-xs font-medium text-slate-400">
             {fileName}
           </span>
         </div>
@@ -215,12 +226,37 @@ function AttachmentItem({ attachment }) {
         <a
           href={fileUrl}
           download={fileName}
-          className="flex shrink-0 items-center gap-1.5 rounded-lg bg-orange-50 px-3 py-2 text-xs font-bold text-orange-700 transition hover:bg-orange-100"
+          className="flex shrink-0 items-center gap-1.5 rounded-lg bg-cyan-400/10 px-3 py-2 text-xs font-bold text-cyan-300 transition hover:bg-cyan-400/20"
         >
           <Download size={14} />
           Download
         </a>
       </div>
+    </div>
+  )
+}
+
+function StatCard({ label, value, description, icon: Icon, color }) {
+  const styles = {
+    cyan: 'bg-cyan-400/10 text-cyan-300 ring-cyan-400/10',
+    emerald: 'bg-emerald-400/10 text-emerald-300 ring-emerald-400/10',
+    violet: 'bg-violet-400/10 text-violet-300 ring-violet-400/10',
+  }
+
+  return (
+    <div className="group rounded-2xl border border-slate-700/60 bg-slate-900/70 p-5 shadow-lg shadow-black/5 transition duration-300 hover:-translate-y-1 hover:border-slate-600">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-xs font-bold text-slate-400">{label}</span>
+        <div className={`rounded-xl p-2.5 ring-1 ${styles[color]}`}>
+          <Icon size={19} />
+        </div>
+      </div>
+
+      <p className="mt-4 text-3xl font-black tabular-nums text-white">
+        {value}
+      </p>
+
+      <p className="mt-1 text-xs text-slate-500">{description}</p>
     </div>
   )
 }
@@ -476,56 +512,59 @@ export default function Announcements() {
   const draftCount = announcements.length - publishedCount
 
   return (
-    <div className="mx-auto max-w-7xl space-y-7 pb-12">
+    <div className="mx-auto max-w-7xl space-y-7 pb-12 text-slate-100">
 
       {/* HERO */}
-      <section className="relative isolate overflow-hidden rounded-[2rem] bg-gradient-to-br from-orange-800 via-orange-600 to-amber-500 px-6 py-9 text-white shadow-2xl shadow-orange-900/15 sm:px-10 sm:py-11">
-        <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border-[35px] border-white/10" />
-        <div className="pointer-events-none absolute -bottom-32 left-1/3 h-64 w-64 rounded-full bg-amber-300/20 blur-3xl" />
+      <section className="relative isolate overflow-hidden rounded-[2rem] border border-cyan-400/15 bg-gradient-to-br from-[#101d36] via-[#142c43] to-[#123e4b] px-6 py-9 shadow-2xl shadow-black/20 sm:px-10 sm:py-11">
+        <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border-[35px] border-cyan-300/10" />
+        <div className="pointer-events-none absolute -bottom-32 left-1/3 h-64 w-64 rounded-full bg-cyan-400/10 blur-3xl" />
+        <div className="pointer-events-none absolute right-1/3 top-0 h-48 w-48 rounded-full bg-violet-500/10 blur-3xl" />
 
         <div className="relative z-10 flex flex-col justify-between gap-7 sm:flex-row sm:items-center">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-4 py-2 text-xs font-bold tracking-wider text-white backdrop-blur-sm">
+            <span className="inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/10 px-4 py-2 text-xs font-bold tracking-wider text-cyan-200">
               <Sparkles size={14} />
               CAMPUSBITE COMMUNITY
             </span>
 
-            <h1 className="mt-5 text-3xl font-black tracking-tight sm:text-4xl">
+            <h1 className="mt-5 text-3xl font-black tracking-tight text-white sm:text-4xl">
               Announcements
+              <span className="ml-2 text-cyan-300">.</span>
             </h1>
 
-            <p className="mt-3 max-w-xl text-sm leading-7 text-orange-50 sm:text-base">
+            <p className="mt-3 max-w-xl text-sm leading-7 text-slate-300 sm:text-base">
               Stay connected with the latest news, important updates and
               announcements from your campus food community.
             </p>
 
-            <div className="mt-7 flex flex-wrap gap-5 border-t border-white/20 pt-5 text-xs font-semibold text-orange-50">
+            <div className="mt-7 flex flex-wrap gap-5 border-t border-white/10 pt-5 text-xs font-semibold text-slate-300">
               <span className="flex items-center gap-2">
-                <Bell size={15} />
+                <Bell size={15} className="text-cyan-300" />
                 Community updates
               </span>
               <span className="flex items-center gap-2">
-                <Store size={15} />
+                <Store size={15} className="text-emerald-300" />
                 Campus shops
               </span>
               <span className="flex items-center gap-2">
-                <Paperclip size={15} />
+                <Paperclip size={15} className="text-violet-300" />
                 Photos and documents
               </span>
             </div>
           </div>
 
-          <div className="flex h-24 w-24 shrink-0 items-center justify-center self-start rounded-3xl border border-white/20 bg-white/15 shadow-inner backdrop-blur-md sm:h-28 sm:w-28 sm:self-center">
+          <div className="relative flex h-24 w-24 shrink-0 items-center justify-center self-start rounded-3xl border border-cyan-300/20 bg-cyan-300/10 text-cyan-200 shadow-inner shadow-cyan-300/10 backdrop-blur-md sm:h-28 sm:w-28 sm:self-center">
             <Megaphone size={49} strokeWidth={1.5} />
+            <span className="absolute -right-2 -top-2 h-4 w-4 rounded-full border-4 border-[#142c43] bg-emerald-400" />
           </div>
         </div>
       </section>
 
       {/* OWNER SHOP INFORMATION */}
       {isOwner && shopName && (
-        <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-orange-100 bg-white/80 p-4 shadow-sm">
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-700/60 bg-slate-900/70 p-4 shadow-lg shadow-black/5">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-orange-50 text-orange-600">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-700 bg-slate-800 text-cyan-300">
               {shopLogo ? (
                 <img
                   src={getImageUrl(shopLogo)}
@@ -541,14 +580,14 @@ export default function Announcements() {
             </div>
 
             <div>
-              <p className="text-[10px] font-extrabold uppercase tracking-widest text-orange-600">
+              <p className="text-[10px] font-extrabold uppercase tracking-widest text-cyan-300">
                 Managing announcements for
               </p>
-              <p className="mt-1 font-black text-gray-900">{shopName}</p>
+              <p className="mt-1 font-black text-white">{shopName}</p>
             </div>
           </div>
 
-          <span className="flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700">
+          <span className="flex items-center gap-2 rounded-full border border-emerald-400/15 bg-emerald-400/10 px-3 py-2 text-xs font-bold text-emerald-300">
             <ShieldCheck size={15} />
             Owner workspace
           </span>
@@ -558,43 +597,30 @@ export default function Announcements() {
       {/* OWNER STATS */}
       {isOwner && (
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl border border-white/80 bg-white/80 p-5 shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-gray-500">Total</span>
-              <div className="rounded-xl bg-orange-50 p-2 text-orange-600">
-                <Megaphone size={18} />
-              </div>
-            </div>
-            <p className="mt-3 text-3xl font-black tabular-nums text-gray-900">
-              {announcements.length}
-            </p>
-            <p className="mt-1 text-xs text-gray-400">Announcements</p>
-          </div>
+          <StatCard
+            label="Total"
+            value={announcements.length}
+            description="Announcements"
+            icon={Layers}
+            color="cyan"
+          />
 
-          <div className="rounded-2xl border border-white/80 bg-white/80 p-5 shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-gray-500">Published</span>
-              <div className="rounded-xl bg-emerald-50 p-2 text-emerald-600">
-                <CircleCheck size={18} />
-              </div>
-            </div>
-            <p className="mt-3 text-3xl font-black tabular-nums text-gray-900">
-              {publishedCount}
-            </p>
-            <p className="mt-1 text-xs text-gray-400">Visible to students</p>
-          </div>
+          <StatCard
+            label="Published"
+            value={publishedCount}
+            description="Visible to students"
+            icon={CircleCheck}
+            color="emerald"
+          />
 
-          <div className="col-span-2 rounded-2xl border border-white/80 bg-white/80 p-5 shadow-sm sm:col-span-1">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-gray-500">Drafts</span>
-              <div className="rounded-xl bg-amber-50 p-2 text-amber-600">
-                <EyeOff size={18} />
-              </div>
-            </div>
-            <p className="mt-3 text-3xl font-black tabular-nums text-gray-900">
-              {draftCount}
-            </p>
-            <p className="mt-1 text-xs text-gray-400">Not published</p>
+          <div className="col-span-2 sm:col-span-1">
+            <StatCard
+              label="Drafts"
+              value={draftCount}
+              description="Not published"
+              icon={EyeOff}
+              color="violet"
+            />
           </div>
         </section>
       )}
@@ -603,14 +629,14 @@ export default function Announcements() {
       <section className="space-y-4">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-orange-700">
-              <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-orange-600" />
+            <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.18em] text-cyan-300">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-cyan-400" />
               Stay Informed
             </p>
-            <h2 className="mt-2 text-2xl font-black tracking-tight text-gray-900">
+            <h2 className="mt-2 text-2xl font-black tracking-tight text-white">
               Latest Updates
             </h2>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-slate-400">
               Explore what's happening around campus.
             </p>
           </div>
@@ -620,7 +646,7 @@ export default function Announcements() {
               type="button"
               onClick={() => fetchAnnouncements(true)}
               disabled={refreshing}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-bold text-gray-600 shadow-sm transition hover:border-orange-300 hover:text-orange-600 disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm font-bold text-slate-300 shadow-sm transition hover:border-cyan-400/40 hover:text-cyan-300 disabled:opacity-50"
             >
               <RefreshCw
                 size={16}
@@ -633,7 +659,7 @@ export default function Announcements() {
               <button
                 type="button"
                 onClick={openCreateForm}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-orange-600/15 transition hover:-translate-y-0.5 hover:bg-orange-700"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 px-5 py-3 text-sm font-bold text-[#071525] shadow-lg shadow-cyan-950/30 transition hover:-translate-y-0.5 hover:from-cyan-400 hover:to-teal-400"
               >
                 <Plus size={18} />
                 Create Announcement
@@ -642,11 +668,11 @@ export default function Announcements() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 rounded-2xl border border-white/80 bg-white/80 p-3 shadow-sm backdrop-blur-sm sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 rounded-2xl border border-slate-700/60 bg-slate-900/70 p-3 shadow-lg shadow-black/5 sm:flex-row sm:items-center">
           <div className="relative flex-1">
             <Search
               size={18}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
             />
 
             <input
@@ -654,7 +680,7 @@ export default function Announcements() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search announcements, shops..."
-              className="w-full rounded-xl border border-gray-100 bg-gray-50/80 py-3 pl-11 pr-4 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-orange-300 focus:bg-white focus:ring-4 focus:ring-orange-50"
+              className="w-full rounded-xl border border-slate-700 bg-slate-950/70 py-3 pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-400/50 focus:ring-4 focus:ring-cyan-400/10"
             />
           </div>
 
@@ -671,8 +697,8 @@ export default function Announcements() {
                   onClick={() => setFilter(item.value)}
                   className={`rounded-xl px-4 py-3 text-xs font-bold transition ${
                     filter === item.value
-                      ? 'bg-gray-900 text-white shadow-sm'
-                      : 'bg-gray-100 text-gray-600 hover:bg-orange-50 hover:text-orange-700'
+                      ? 'bg-cyan-400 text-slate-950 shadow-sm shadow-cyan-950/30'
+                      : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white'
                   }`}
                 >
                   {item.label}
@@ -685,17 +711,17 @@ export default function Announcements() {
 
       {/* LOADING */}
       {loading && (
-        <div className="flex flex-col items-center justify-center rounded-3xl border border-white/80 bg-white/80 py-20 shadow-sm">
-          <div className="rounded-2xl bg-orange-50 p-4">
+        <div className="flex flex-col items-center justify-center rounded-3xl border border-slate-700/60 bg-slate-900/70 py-20 shadow-lg">
+          <div className="rounded-2xl border border-cyan-400/10 bg-cyan-400/10 p-4">
             <LoaderCircle
               size={34}
-              className="animate-spin text-orange-600"
+              className="animate-spin text-cyan-300"
             />
           </div>
-          <p className="mt-4 text-sm font-semibold text-gray-600">
+          <p className="mt-4 text-sm font-semibold text-slate-300">
             Loading announcements...
           </p>
-          <p className="mt-1 text-xs text-gray-400">
+          <p className="mt-1 text-xs text-slate-500">
             Getting the latest campus updates
           </p>
         </div>
@@ -703,23 +729,23 @@ export default function Announcements() {
 
       {/* ERROR */}
       {!loading && error && (
-        <div className="rounded-3xl border border-red-100 bg-white p-10 text-center shadow-sm">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50 text-red-500">
+        <div className="rounded-3xl border border-red-400/20 bg-slate-900/80 p-10 text-center shadow-lg">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-red-400/10 text-red-300">
             <Bell size={29} />
           </div>
 
-          <h3 className="mt-5 text-xl font-black text-gray-900">
+          <h3 className="mt-5 text-xl font-black text-white">
             Unable to load announcements
           </h3>
 
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-500">
+          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-400">
             {error}
           </p>
 
           <button
             type="button"
             onClick={() => fetchAnnouncements()}
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-orange-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-orange-700"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-cyan-400 px-5 py-3 text-sm font-bold text-slate-950 transition hover:bg-cyan-300"
           >
             <RefreshCw size={16} />
             Try Again
@@ -729,12 +755,12 @@ export default function Announcements() {
 
       {/* EMPTY STATE */}
       {!loading && !error && filteredAnnouncements.length === 0 && (
-        <div className="rounded-3xl border border-white/80 bg-white/80 px-6 py-16 text-center shadow-sm">
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-orange-50 to-amber-100 text-orange-500">
+        <div className="rounded-3xl border border-slate-700/60 bg-slate-900/70 px-6 py-16 text-center shadow-lg">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl border border-cyan-400/10 bg-gradient-to-br from-cyan-400/10 to-violet-400/10 text-cyan-300">
             {search ? <Search size={36} /> : <Megaphone size={36} />}
           </div>
 
-          <h3 className="mt-5 text-xl font-black text-gray-900">
+          <h3 className="mt-5 text-xl font-black text-white">
             {search
               ? 'No matching announcements'
               : filter === 'drafts'
@@ -744,7 +770,7 @@ export default function Announcements() {
                   : 'No announcements available'}
           </h3>
 
-          <p className="mx-auto mt-2 max-w-sm text-sm leading-7 text-gray-500">
+          <p className="mx-auto mt-2 max-w-sm text-sm leading-7 text-slate-400">
             {search
               ? 'Try another keyword to find what you are looking for.'
               : isOwner
@@ -756,7 +782,7 @@ export default function Announcements() {
             <button
               type="button"
               onClick={openCreateForm}
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-orange-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-orange-700"
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-cyan-400 px-5 py-3 text-sm font-bold text-slate-950 transition hover:bg-cyan-300"
             >
               <Plus size={17} />
               Create Announcement
@@ -776,7 +802,7 @@ export default function Announcements() {
             return (
               <article
                 key={announcement.id}
-                className="group overflow-hidden rounded-3xl border border-white/80 bg-white/90 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-orange-100 hover:shadow-xl hover:shadow-orange-900/5"
+                className="group overflow-hidden rounded-3xl border border-slate-700/60 bg-slate-900/80 shadow-lg shadow-black/5 transition duration-300 hover:-translate-y-0.5 hover:border-cyan-400/25 hover:shadow-xl hover:shadow-cyan-950/10"
               >
                 <div className="p-5 sm:p-7">
 
@@ -787,19 +813,19 @@ export default function Announcements() {
                         <img
                           src={getImageUrl(announcement.shop_logo)}
                           alt={shopLabel}
-                          className="h-12 w-12 shrink-0 rounded-2xl border border-gray-100 object-cover"
+                          className="h-12 w-12 shrink-0 rounded-2xl border border-slate-700 object-cover"
                         />
                       ) : (
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-100 to-amber-100 text-sm font-black text-orange-700">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-cyan-400/10 bg-gradient-to-br from-cyan-400/10 to-violet-400/10 text-sm font-black text-cyan-300">
                           {getInitials(shopLabel)}
                         </div>
                       )}
 
                       <div className="min-w-0">
-                        <h3 className="truncate text-sm font-black text-gray-900 sm:text-base">
+                        <h3 className="truncate text-sm font-black text-white sm:text-base">
                           {shopLabel}
                         </h3>
-                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-400">
+                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
                           <span className="flex items-center gap-1">
                             <CalendarDays size={13} />
                             {formatDate(announcement.created_at)}
@@ -810,10 +836,10 @@ export default function Announcements() {
 
                     {(isOwner || isAdmin) && (
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider ${
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider ${
                           published
-                            ? 'bg-emerald-50 text-emerald-700'
-                            : 'bg-amber-50 text-amber-700'
+                            ? 'border-emerald-400/15 bg-emerald-400/10 text-emerald-300'
+                            : 'border-amber-400/15 bg-amber-400/10 text-amber-300'
                         }`}
                       >
                         {published ? (
@@ -828,27 +854,27 @@ export default function Announcements() {
 
                   {/* CONTENT */}
                   <div className="mt-6">
-                    <div className="mb-3 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.16em] text-orange-600">
-                      <span className="h-1.5 w-1.5 rounded-full bg-orange-500" />
+                    <div className="mb-3 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.16em] text-cyan-300">
+                      <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
                       Campus Update
                     </div>
 
-                    <h2 className="text-xl font-black leading-snug tracking-tight text-gray-900 transition group-hover:text-orange-800 sm:text-2xl">
+                    <h2 className="text-xl font-black leading-snug tracking-tight text-white transition group-hover:text-cyan-200 sm:text-2xl">
                       {announcement.title}
                     </h2>
 
-                    <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-gray-600">
+                    <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-slate-400">
                       {announcement.body}
                     </p>
                   </div>
 
                   {/* ATTACHMENTS */}
                   {announcement.attachments?.length > 0 && (
-                    <div className="mt-6 border-t border-gray-100 pt-5">
-                      <div className="mb-3 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-gray-500">
-                        <Paperclip size={15} className="text-orange-500" />
+                    <div className="mt-6 border-t border-slate-700/60 pt-5">
+                      <div className="mb-3 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-400">
+                        <Paperclip size={15} className="text-cyan-300" />
                         Attachments
-                        <span className="rounded-full bg-orange-50 px-2 py-0.5 text-[10px] text-orange-700">
+                        <span className="rounded-full bg-cyan-400/10 px-2 py-0.5 text-[10px] text-cyan-300">
                           {announcement.attachments.length}
                         </span>
                       </div>
@@ -866,8 +892,8 @@ export default function Announcements() {
 
                   {/* ACTIONS */}
                   {(isOwner || isAdmin) && (
-                    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-4">
-                      <span className="text-xs font-medium text-gray-400">
+                    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-700/60 pt-4">
+                      <span className="text-xs font-medium text-slate-500">
                         {isOwner ? 'Announcement management' : 'Admin controls'}
                       </span>
 
@@ -876,7 +902,7 @@ export default function Announcements() {
                           <button
                             type="button"
                             onClick={() => openEditForm(announcement)}
-                            className="inline-flex items-center gap-2 rounded-xl border border-gray-200 px-4 py-2.5 text-xs font-bold text-gray-600 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700"
+                            className="inline-flex items-center gap-2 rounded-xl border border-slate-700 px-4 py-2.5 text-xs font-bold text-slate-300 transition hover:border-cyan-400/30 hover:bg-cyan-400/10 hover:text-cyan-300"
                           >
                             <Pencil size={14} />
                             Edit
@@ -886,7 +912,7 @@ export default function Announcements() {
                         <button
                           type="button"
                           onClick={() => handleDelete(announcement)}
-                          className="inline-flex items-center gap-2 rounded-xl border border-red-100 px-4 py-2.5 text-xs font-bold text-red-500 transition hover:bg-red-50"
+                          className="inline-flex items-center gap-2 rounded-xl border border-red-400/20 px-4 py-2.5 text-xs font-bold text-red-300 transition hover:bg-red-400/10"
                         >
                           <Trash2 size={14} />
                           Delete
@@ -903,11 +929,11 @@ export default function Announcements() {
 
       {/* RESULTS */}
       {!loading && !error && filteredAnnouncements.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#dfe5d2] pt-5">
-          <p className="text-xs font-medium text-gray-500">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-700/60 pt-5">
+          <p className="text-xs font-medium text-slate-500">
             Showing {filteredAnnouncements.length} announcement(s)
           </p>
-          <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+          <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
             <ShieldCheck size={14} />
             CampusBite community updates
           </span>
@@ -917,20 +943,20 @@ export default function Announcements() {
       {/* CREATE / EDIT MODAL */}
       {showForm && isOwner && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-gray-950/60 p-3 backdrop-blur-sm sm:p-5"
+          className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/80 p-3 backdrop-blur-md sm:p-5"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) closeForm()
           }}
         >
-          <div className="my-auto w-full max-w-2xl overflow-hidden rounded-3xl border border-white/20 bg-white shadow-2xl">
+          <div className="my-auto w-full max-w-2xl overflow-hidden rounded-3xl border border-slate-700 bg-[#101c30] shadow-2xl shadow-black/40">
 
             {/* MODAL HEADER */}
-            <div className="relative overflow-hidden bg-gradient-to-r from-orange-700 to-amber-500 px-5 py-6 text-white sm:px-7">
-              <div className="pointer-events-none absolute -right-10 -top-16 h-44 w-44 rounded-full border-[22px] border-white/10" />
+            <div className="relative overflow-hidden border-b border-cyan-300/10 bg-gradient-to-r from-[#142d45] to-[#16414c] px-5 py-6 text-white sm:px-7">
+              <div className="pointer-events-none absolute -right-10 -top-16 h-44 w-44 rounded-full border-[22px] border-cyan-200/10" />
 
               <div className="relative z-10 flex items-start justify-between gap-4">
                 <div>
-                  <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/15 px-3 py-1.5 text-[10px] font-bold tracking-wider">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/10 px-3 py-1.5 text-[10px] font-bold tracking-wider text-cyan-200">
                     <Megaphone size={13} />
                     CAMPUSBITE ANNOUNCEMENTS
                   </span>
@@ -939,7 +965,7 @@ export default function Announcements() {
                     {editingId ? 'Edit Announcement' : 'Create Announcement'}
                   </h2>
 
-                  <p className="mt-1 text-xs leading-5 text-orange-50 sm:text-sm">
+                  <p className="mt-1 text-xs leading-5 text-slate-300 sm:text-sm">
                     Share important updates with campus students.
                   </p>
                 </div>
@@ -948,7 +974,7 @@ export default function Announcements() {
                   type="button"
                   onClick={closeForm}
                   disabled={submitting}
-                  className="rounded-xl bg-white/15 p-2.5 text-white transition hover:bg-white/25 disabled:opacity-50"
+                  className="rounded-xl border border-white/10 bg-white/5 p-2.5 text-white transition hover:bg-white/10 disabled:opacity-50"
                   aria-label="Close form"
                 >
                   <X size={20} />
@@ -962,8 +988,8 @@ export default function Announcements() {
               className="max-h-[75vh] space-y-5 overflow-y-auto p-5 sm:p-7"
             >
               <div>
-                <label className="mb-2 block text-sm font-extrabold text-gray-800">
-                  Announcement Title <span className="text-orange-600">*</span>
+                <label className="mb-2 block text-sm font-extrabold text-slate-200">
+                  Announcement Title <span className="text-cyan-300">*</span>
                 </label>
 
                 <input
@@ -974,17 +1000,17 @@ export default function Announcements() {
                   maxLength={150}
                   required
                   placeholder="e.g. Special lunch offer this week"
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50/70 px-4 py-3.5 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-orange-400 focus:bg-white focus:ring-4 focus:ring-orange-50"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950/70 px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400/50 focus:ring-4 focus:ring-cyan-400/10"
                 />
 
-                <p className="mt-1.5 text-right text-xs font-medium text-gray-400">
+                <p className="mt-1.5 text-right text-xs font-medium text-slate-500">
                   {formData.title.length}/150 characters
                 </p>
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-extrabold text-gray-800">
-                  Announcement Details <span className="text-orange-600">*</span>
+                <label className="mb-2 block text-sm font-extrabold text-slate-200">
+                  Announcement Details <span className="text-cyan-300">*</span>
                 </label>
 
                 <textarea
@@ -994,34 +1020,34 @@ export default function Announcements() {
                   required
                   rows={6}
                   placeholder="Write your announcement details here..."
-                  className="w-full resize-y rounded-xl border border-gray-200 bg-gray-50/70 px-4 py-3.5 text-sm leading-7 text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-orange-400 focus:bg-white focus:ring-4 focus:ring-orange-50"
+                  className="w-full resize-y rounded-xl border border-slate-700 bg-slate-950/70 px-4 py-3.5 text-sm leading-7 text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400/50 focus:ring-4 focus:ring-cyan-400/10"
                 />
               </div>
 
               {/* FILE UPLOAD */}
               <div>
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <label className="text-sm font-extrabold text-gray-800">
+                  <label className="text-sm font-extrabold text-slate-200">
                     Attachments
                   </label>
-                  <span className="text-xs font-semibold text-gray-400">
+                  <span className="text-xs font-semibold text-slate-500">
                     {existingAttachmentCount + selectedFiles.length}/{MAX_FILES} files
                   </span>
                 </div>
 
-                <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-200 bg-gray-50/70 px-4 py-7 text-center transition hover:border-orange-300 hover:bg-orange-50/50">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-100 text-orange-600">
+                <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-700 bg-slate-950/50 px-4 py-7 text-center transition hover:border-cyan-400/40 hover:bg-cyan-400/5">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-400/10 text-cyan-300">
                     <Paperclip size={22} />
                   </div>
 
-                  <span className="mt-3 text-sm font-extrabold text-gray-800">
+                  <span className="mt-3 text-sm font-extrabold text-slate-200">
                     Choose files to upload
                   </span>
 
-                  <span className="mt-1 text-xs leading-5 text-gray-400">
+                  <span className="mt-1 text-xs leading-5 text-slate-500">
                     JPG, PNG, WEBP or PDF
                   </span>
-                  <span className="text-xs text-gray-400">
+                  <span className="text-xs text-slate-500">
                     Maximum 3 files · 5 MB each
                   </span>
 
@@ -1040,17 +1066,17 @@ export default function Announcements() {
                     {selectedFiles.map((file, index) => (
                       <div
                         key={`${file.name}-${index}`}
-                        className="flex items-center gap-3 rounded-xl border border-gray-100 bg-white p-3"
+                        className="flex items-center gap-3 rounded-xl border border-slate-700 bg-slate-900 p-3"
                       >
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-600">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cyan-400/10 text-cyan-300">
                           <FileImage size={18} />
                         </div>
 
-                        <span className="min-w-0 flex-1 truncate text-xs font-bold text-gray-700">
+                        <span className="min-w-0 flex-1 truncate text-xs font-bold text-slate-300">
                           {file.name}
                         </span>
 
-                        <span className="shrink-0 text-[10px] font-medium text-gray-400">
+                        <span className="shrink-0 text-[10px] font-medium text-slate-500">
                           {(file.size / (1024 * 1024)).toFixed(2)} MB
                         </span>
                       </div>
@@ -1058,7 +1084,7 @@ export default function Announcements() {
                   </div>
                 )}
 
-                <p className="mt-2 text-xs leading-5 text-gray-400">
+                <p className="mt-2 text-xs leading-5 text-slate-500">
                   {editingId
                     ? 'New files will be added to the existing attachments.'
                     : 'Attachments are optional. You can upload images or PDF documents.'}
@@ -1066,7 +1092,7 @@ export default function Announcements() {
               </div>
 
               {/* PUBLISH OPTION */}
-              <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-gray-100 bg-gradient-to-r from-gray-50 to-orange-50/40 p-4">
+              <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-slate-700 bg-gradient-to-r from-slate-900 to-cyan-950/20 p-4">
                 <input
                   type="checkbox"
                   checked={formData.is_published}
@@ -1076,15 +1102,15 @@ export default function Announcements() {
                       is_published: event.target.checked,
                     }))
                   }
-                  className="mt-1 h-4 w-4 accent-orange-600"
+                  className="mt-1 h-4 w-4 accent-cyan-400"
                 />
 
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 text-sm font-extrabold text-gray-800">
+                  <div className="flex items-center gap-2 text-sm font-extrabold text-slate-200">
                     {formData.is_published ? (
-                      <Eye size={16} className="text-emerald-600" />
+                      <Eye size={16} className="text-emerald-300" />
                     ) : (
-                      <EyeOff size={16} className="text-amber-600" />
+                      <EyeOff size={16} className="text-amber-300" />
                     )}
 
                     {formData.is_published
@@ -1092,7 +1118,7 @@ export default function Announcements() {
                       : 'Save as draft'}
                   </div>
 
-                  <p className="mt-1 text-xs leading-5 text-gray-500">
+                  <p className="mt-1 text-xs leading-5 text-slate-400">
                     {formData.is_published
                       ? 'Students and other authenticated users can see this announcement.'
                       : 'This announcement will remain unpublished.'}
@@ -1101,12 +1127,12 @@ export default function Announcements() {
               </label>
 
               {/* FORM BUTTONS */}
-              <div className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:justify-end">
+              <div className="flex flex-col-reverse gap-3 border-t border-slate-700 pt-5 sm:flex-row sm:justify-end">
                 <button
                   type="button"
                   onClick={closeForm}
                   disabled={submitting}
-                  className="rounded-xl border border-gray-200 px-5 py-3 text-sm font-bold text-gray-600 transition hover:bg-gray-50 disabled:opacity-50"
+                  className="rounded-xl border border-slate-700 px-5 py-3 text-sm font-bold text-slate-300 transition hover:bg-slate-800 disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -1114,7 +1140,7 @@ export default function Announcements() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-orange-600/15 transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-950/20 transition hover:from-cyan-300 hover:to-teal-300 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {submitting ? (
                     <>
