@@ -3,6 +3,8 @@ const pool = require("../config/db");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
+const { OAuth2Client } = require("google-auth-library");
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 
 // REGISTER
@@ -289,7 +291,129 @@ async function registerShopOwner(req, res) {
   }
 }
 
-module.exports = { register, login, registerShopOwner };
+
+// GOOGLE LOGIN / REGISTRATION
+async function googleLogin(req, res) {
+  try {
+    const { credential } = req.body;
+
+    if (!credential) {
+      return res.status(400).json({
+        success: false,
+        message: "Google credential is required."
+      });
+    }
+
+    if (!process.env.GOOGLE_CLIENT_ID) {
+      throw new Error("GOOGLE_CLIENT_ID is not configured.");
+    }
+
+    const ticket = await googleClient.verifyIdToken({
+      idToken: credential,
+      audience: process.env.GOOGLE_CLIENT_ID
+    });
+
+    const payload = ticket.getPayload();
+
+    if (!payload || !payload.email || payload.email_verified !== true) {
+      return res.status(401).json({
+        success: false,
+        message: "Google account email is not verified."
+      });
+    }
+
+    const googleId = payload.sub;
+    const email = payload.email.toLowerCase();
+    const name = payload.name || email.split("@")[0];
+    const avatarUrl = payload.picture || null;
+
+    let [users] = await pool.execute(
+      `SELECT id, name, email, role, status, avatar_url, google_id
+       FROM users
+       WHERE google_id = ?
+       LIMIT 1`,
+      [googleId]
+    );
+
+    let user = users[0];
+
+    if (!user) {
+      const [emailUsers] = await pool.execute(
+        `SELECT id, name, email, role, status, avatar_url, google_id
+         FROM users
+         WHERE email = ?
+         LIMIT 1`,
+        [email]
+      );
+
+      if (emailUsers.length > 0) {
+        return res.status(409).json({
+          success: false,
+          message: "An account already exists with this email. Please use your existing login method."
+        });
+      }
+
+      const [result] = await pool.execute(
+        `INSERT INTO users
+         (name, email, password_hash, google_id, role, status, avatar_url)
+         VALUES (?, ?, NULL, ?, 'student', 'active', ?)`,
+        [name, email, googleId, avatarUrl]
+      );
+
+      user = {
+        id: result.insertId,
+        name,
+        email,
+        role: "student",
+        status: "active",
+        avatar_url: avatarUrl
+      };
+    }
+
+    if (user.status !== "active") {
+      return res.status(403).json({
+        success: false,
+        message: "This account is not active. Please contact support."
+      });
+    }
+
+    if (!process.env.JWT_SECRET) {
+      throw new Error("JWT_SECRET is not configured.");
+    }
+
+    const token = jwt.sign(
+      {
+        id: user.id,
+        role: user.role
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: "1h" }
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Google authentication successful.",
+      token,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        status: user.status,
+        avatar_url: user.avatar_url
+      }
+    });
+
+  } catch (error) {
+    console.error("Google authentication error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Google authentication failed due to a server error."
+    });
+  }
+}
+module.exports = { register, login, registerShopOwner, googleLogin };
 
 const logoutUser = async (req, res, next) => {
   try {

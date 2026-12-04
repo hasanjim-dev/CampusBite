@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import {
@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { mountGoogleButton } from '../../utils/googleIdentity'
 
 const homeFor = {
   student: '/',
@@ -21,8 +22,9 @@ const homeFor = {
 }
 
 export default function Login() {
-  const { login } = useAuth()
+  const { login, loginWithGoogle } = useAuth()
   const navigate = useNavigate()
+  const googleButtonRef = useRef(null)
 
   const [form, setForm] = useState({
     email: '',
@@ -50,6 +52,64 @@ export default function Login() {
     }
   }
 
+  useEffect(() => {
+    let cleanupButton = () => {}
+
+    const handleGoogleResponse = async (response) => {
+      if (!response.credential) {
+        toast.error('Google authentication failed.')
+        return
+      }
+
+      setLoading(true)
+
+      try {
+        const user = await loginWithGoogle(response.credential)
+        toast.success(`Welcome, ${user.name}`)
+        navigate(homeFor[user.role] || '/')
+      } catch (err) {
+        toast.error(
+          err.response?.data?.message ||
+          'Google login failed. Please try again.'
+        )
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    const initializeGoogle = () => {
+      if (!window.google?.accounts?.id || !googleButtonRef.current) {
+        return
+      }
+
+      cleanupButton = mountGoogleButton(
+        googleButtonRef.current,
+        handleGoogleResponse,
+        {
+          theme: 'filled_black',
+          size: 'large',
+          width: 320,
+          text: 'continue_with',
+          shape: 'rectangular'
+        }
+      )
+    }
+
+    const script = document.querySelector(
+      'script[src="https://accounts.google.com/gsi/client"]'
+    )
+
+    if (window.google?.accounts?.id) {
+      initializeGoogle()
+    } else {
+      script?.addEventListener('load', initializeGoogle)
+    }
+
+    return () => {
+      script?.removeEventListener('load', initializeGoogle)
+      cleanupButton()
+    }
+  }, [loginWithGoogle, navigate])
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#07111f] px-4 py-10 text-slate-100">
 
@@ -224,6 +284,18 @@ export default function Login() {
               )}
             </button>
           </form>
+          <div className="my-6 flex items-center gap-4">
+            <div className="h-px flex-1 bg-white/10" />
+            <span className="text-xs font-medium text-slate-500">
+              OR CONTINUE WITH
+            </span>
+            <div className="h-px flex-1 bg-white/10" />
+          </div>
+
+          <div
+            ref={googleButtonRef}
+            className="flex min-h-10 w-full justify-center"
+          />
 
           <div className="my-7 flex items-center gap-4">
             <div className="h-px flex-1 bg-white/10" />

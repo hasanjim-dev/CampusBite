@@ -39,6 +39,15 @@ export function AuthProvider({ children }) {
     return data.user
   }
 
+  const loginWithGoogle = useCallback(async (credential) => {
+    const { data } = await api.post('/auth/google', { credential })
+
+    localStorage.setItem('token', data.token)
+    localStorage.setItem('user', JSON.stringify(data.user))
+    setUser(data.user)
+
+    return data.user
+  }, [])
   const updateUser = useCallback((updatedUser) => {
     setUser(updatedUser)
     localStorage.setItem('user', JSON.stringify(updatedUser))
@@ -56,6 +65,7 @@ export function AuthProvider({ children }) {
   const value = {
     user,
     login,
+    loginWithGoogle,
     logout,
     updateUser,
     isAuthenticated: Boolean(user)
