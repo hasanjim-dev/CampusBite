@@ -292,7 +292,6 @@ async function registerShopOwner(req, res) {
 }
 
 
-
 const logoutUser = async (req, res, next) => {
   try {
     const token = req.token;

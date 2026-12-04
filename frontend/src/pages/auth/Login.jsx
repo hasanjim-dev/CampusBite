@@ -297,9 +297,7 @@ export default function Login() {
               )}
             </button>
           </form>
-
-          {/* Google Sign-In */}
-          <div className="my-7 flex items-center gap-4">
+          <div className="my-6 flex items-center gap-4">
             <div className="h-px flex-1 bg-white/10" />
             <span className="text-xs font-medium text-slate-500">
               OR CONTINUE WITH
@@ -309,7 +307,7 @@ export default function Login() {
 
           <div
             ref={googleButtonRef}
-            className="flex min-h-10 justify-center"
+            className="flex min-h-10 w-full justify-center"
           />
 
           {/* Register Link Divider */}

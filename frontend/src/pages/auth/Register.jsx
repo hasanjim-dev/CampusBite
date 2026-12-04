@@ -396,7 +396,7 @@ export default function Register() {
                 />
               )}
             </button>
-            
+
             {role === 'student' && (
               <>
                 <div className="flex items-center gap-3">
