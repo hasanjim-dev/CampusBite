@@ -1,5 +1,4 @@
-
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import {
@@ -16,10 +15,19 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 import api from '../../api/axios'
+import { useAuth } from '../../context/AuthContext'
+import { mountGoogleButton } from '../../utils/googleIdentity'
+
+const homeFor = {
+  student: '/',
+  shop_owner: '/owner',
+  admin: '/admin'
+}
 
 export default function Register() {
   const navigate = useNavigate()
-
+  const { loginWithGoogle } = useAuth()
+  const googleButtonRef = useRef(null)
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -29,6 +37,66 @@ export default function Register() {
   const [role, setRole] = useState('student')
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+
+  useEffect(() => {
+    if (role !== 'student') return
+
+    const handleGoogleResponse = async (response) => {
+      if (!response.credential) {
+        toast.error('Google authentication failed.')
+        return
+      }
+
+      setLoading(true)
+
+      try {
+        const user = await loginWithGoogle(response.credential)
+
+        toast.success(`Welcome, ${user.name}`)
+        navigate(homeFor[user.role] || '/')
+      } catch (err) {
+        toast.error(
+          err.response?.data?.message ||
+          'Google registration failed. Please try again.'
+        )
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    let cleanupButton = () => {}
+
+    const initializeGoogle = () => {
+      if (!googleButtonRef.current) return
+
+      cleanupButton = mountGoogleButton(
+        googleButtonRef.current,
+        handleGoogleResponse,
+        {
+          theme: 'outline',
+          size: 'large',
+          width: 320,
+          text: 'signup_with',
+          shape: 'rectangular'
+        }
+      )
+    }
+
+    const script = document.querySelector(
+      'script[src="https://accounts.google.com/gsi/client"]'
+    )
+
+    if (window.google?.accounts?.id) {
+      initializeGoogle()
+    } else {
+      script?.addEventListener('load', initializeGoogle)
+    }
+
+    return () => {
+      script?.removeEventListener('load', initializeGoogle)
+      cleanupButton()
+    }
+  }, [loginWithGoogle, navigate, role])
 
   const onSubmit = async (e) => {
     e.preventDefault()
@@ -328,6 +396,24 @@ export default function Register() {
                 />
               )}
             </button>
+            
+            {role === 'student' && (
+              <>
+                <div className="flex items-center gap-3">
+                  <div className="flex-1 border-t border-white/10" />
+                  <span className="text-xs text-slate-500">
+                    OR CONTINUE WITH
+                  </span>
+                  <div className="flex-1 border-t border-white/10" />
+                </div>
+
+                <div
+                  ref={googleButtonRef}
+                  className="flex justify-center min-h-10"
+                />
+              </>
+            )}
+
           </form>
 
           <div className="my-7 flex items-center gap-4">
