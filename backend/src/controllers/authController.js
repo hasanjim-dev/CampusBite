@@ -292,6 +292,56 @@ async function registerShopOwner(req, res) {
 }
 
 
+const logoutUser = async (req, res, next) => {
+  try {
+    const token = req.token;
+
+    if (!token) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication token is required."
+      });
+    }
+
+    // Decode token expiry
+    const decoded = jwt.decode(token);
+
+    if (!decoded || !decoded.exp) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid token."
+      });
+    }
+
+    // Create SHA-256 hash
+    const tokenHash = crypto
+      .createHash("sha256")
+      .update(token)
+      .digest("hex");
+
+    // Convert expiry to MySQL datetime
+    const expiresAt = new Date(decoded.exp * 1000)
+      .toISOString()
+      .slice(0, 19)
+      .replace("T", " ");
+
+    // Save token hash in database
+    await pool.execute(
+  `INSERT IGNORE INTO token_blacklist (token_hash, expires_at)
+   VALUES (?, ?)`,
+  [tokenHash, expiresAt]
+);
+    return res.status(200).json({
+      success: true,
+      message: "Logout successful."
+    });
+
+  } catch (error) {
+    next(error);
+  }
+};
+
+
 // GOOGLE LOGIN / REGISTRATION
 async function googleLogin(req, res) {
   try {
@@ -413,56 +463,5 @@ async function googleLogin(req, res) {
     });
   }
 }
-module.exports = { register, login, registerShopOwner, googleLogin };
-
-const logoutUser = async (req, res, next) => {
-  try {
-    const token = req.token;
-
-    if (!token) {
-      return res.status(401).json({
-        success: false,
-        message: "Authentication token is required."
-      });
-    }
-
-    // Decode token expiry
-    const decoded = jwt.decode(token);
-
-    if (!decoded || !decoded.exp) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid token."
-      });
-    }
-
-    // Create SHA-256 hash
-    const tokenHash = crypto
-      .createHash("sha256")
-      .update(token)
-      .digest("hex");
-
-    // Convert expiry to MySQL datetime
-    const expiresAt = new Date(decoded.exp * 1000)
-      .toISOString()
-      .slice(0, 19)
-      .replace("T", " ");
-
-    // Save token hash in database
-    await pool.execute(
-  `INSERT IGNORE INTO token_blacklist (token_hash, expires_at)
-   VALUES (?, ?)`,
-  [tokenHash, expiresAt]
-);
-    return res.status(200).json({
-      success: true,
-      message: "Logout successful."
-    });
-
-  } catch (error) {
-    next(error);
-  }
-};
-
-module.exports.logoutUser = logoutUser;
+module.exports = { register, login, registerShopOwner, logoutUser, googleLogin };
 

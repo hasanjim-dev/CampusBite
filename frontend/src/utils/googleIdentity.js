@@ -1,4 +1,4 @@
-﻿let googleInitialized = false
+let googleInitialized = false
 let activeGoogleCallback = null
 
 export function mountGoogleButton(container, callback, options) {
@@ -20,6 +20,7 @@ export function mountGoogleButton(container, callback, options) {
   }
 
   container.innerHTML = ''
+
   window.google.accounts.id.renderButton(container, options)
 
   return () => {

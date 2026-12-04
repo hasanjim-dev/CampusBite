@@ -34,24 +34,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
 
-  const onSubmit = async (e) => {
-    e.preventDefault()
-    setLoading(true)
-
-    try {
-      const user = await login(form.email, form.password)
-
-      toast.success(`Welcome, ${user.name}`)
-      navigate(homeFor[user.role] || '/')
-    } catch (err) {
-      toast.error(
-        err.response?.data?.message || 'Login failed. Please try again.'
-      )
-    } finally {
-      setLoading(false)
-    }
-  }
-
+  // Initialize Google Sign-In
   useEffect(() => {
     let cleanupButton = () => {}
 
@@ -65,12 +48,13 @@ export default function Login() {
 
       try {
         const user = await loginWithGoogle(response.credential)
+
         toast.success(`Welcome, ${user.name}`)
         navigate(homeFor[user.role] || '/')
       } catch (err) {
         toast.error(
           err.response?.data?.message ||
-          'Google login failed. Please try again.'
+            'Google login failed. Please try again.'
         )
       } finally {
         setLoading(false)
@@ -86,11 +70,11 @@ export default function Login() {
         googleButtonRef.current,
         handleGoogleResponse,
         {
-          theme: 'filled_black',
+          theme: 'outline',
           size: 'large',
           width: 320,
           text: 'continue_with',
-          shape: 'rectangular'
+          shape: 'rectangular',
         }
       )
     }
@@ -110,6 +94,27 @@ export default function Login() {
       cleanupButton()
     }
   }, [loginWithGoogle, navigate])
+
+  // Email and password login
+  const onSubmit = async (e) => {
+    e.preventDefault()
+
+    setLoading(true)
+
+    try {
+      const user = await login(form.email, form.password)
+
+      toast.success(`Welcome, ${user.name}`)
+      navigate(homeFor[user.role] || '/')
+    } catch (err) {
+      toast.error(
+        err.response?.data?.message || 'Login failed. Please try again.'
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#07111f] px-4 py-10 text-slate-100">
 
@@ -174,6 +179,7 @@ export default function Login() {
         {/* Login form */}
         <div className="flex flex-col justify-center p-7 sm:p-10 lg:p-12">
 
+          {/* Mobile branding */}
           <div className="mb-9 lg:hidden">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-400 to-cyan-500 text-slate-950 shadow-lg shadow-teal-500/20">
               <UtensilsCrossed size={27} />
@@ -184,6 +190,7 @@ export default function Login() {
             </h1>
           </div>
 
+          {/* Heading */}
           <div className="mb-8">
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-teal-400">
               Welcome Back
@@ -198,6 +205,7 @@ export default function Login() {
             </p>
           </div>
 
+          {/* Login form */}
           <form onSubmit={onSubmit} className="space-y-5">
 
             {/* Email */}
@@ -264,7 +272,11 @@ export default function Login() {
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 transition hover:text-teal-400"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  {showPassword ? (
+                    <EyeOff size={18} />
+                  ) : (
+                    <Eye size={18} />
+                  )}
                 </button>
               </div>
             </div>
@@ -276,6 +288,7 @@ export default function Login() {
               className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-teal-400 to-cyan-500 py-3.5 text-sm font-extrabold text-[#06131d] shadow-lg shadow-teal-500/20 transition duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-teal-500/30 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
             >
               {loading ? 'Logging in...' : 'Login to CampusBite'}
+
               {!loading && (
                 <ArrowRight
                   size={18}
@@ -297,6 +310,7 @@ export default function Login() {
             className="flex min-h-10 w-full justify-center"
           />
 
+          {/* Register Link Divider */}
           <div className="my-7 flex items-center gap-4">
             <div className="h-px flex-1 bg-white/10" />
             <span className="text-xs font-medium text-slate-500">
@@ -305,6 +319,7 @@ export default function Login() {
             <div className="h-px flex-1 bg-white/10" />
           </div>
 
+          {/* Register Link */}
           <Link
             to="/register"
             className="flex w-full items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] py-3.5 text-sm font-bold text-slate-300 transition hover:border-teal-400/40 hover:bg-teal-400/5 hover:text-teal-300"
@@ -312,6 +327,7 @@ export default function Login() {
             Create an account
           </Link>
 
+          {/* Copyright */}
           <p className="mt-8 text-center text-xs text-slate-600">
             © {new Date().getFullYear()} CampusBite. All rights reserved.
           </p>
