@@ -16,6 +16,7 @@ import {
   Heart,
   ArrowRight,
   ChevronRight,
+  MessageCircle,
 } from 'lucide-react'
 import api from '../api/axios'
 import toast from 'react-hot-toast'
@@ -134,6 +135,20 @@ function ShopCard({
               </p>
             </div>
           </div>
+          <div className="flex items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/10 text-amber-300">
+              <MessageCircle size={16} />
+            </div>
+            <div className="min-w-0 pt-0.5">
+              <p className="text-xs font-medium text-slate-500">
+                Customer Reviews
+              </p>
+              <p className="mt-1 text-sm font-semibold text-slate-300">
+                {shop.review_count ?? 0}{' '}
+                {(shop.review_count ?? 0) === 1 ? 'Review' : 'Reviews'}
+              </p>
+            </div>
+          </div>
         </div>
 
         <button
@@ -184,7 +199,33 @@ export default function Shops() {
       const response = await api.get('/shops')
 
       if (response.data.success) {
-        setShops(response.data.shops || [])
+        const shopList = response.data.shops || []
+
+        const shopsWithReviewCount = await Promise.all(
+          shopList.map(async (shop) => {
+            try {
+              const reviewResponse = await api.get('/reviews', {
+                params: {
+                  shop_id: shop.id,
+                  page: 1,
+                  limit: 1,
+                },
+              })
+
+              return {
+                ...shop,
+                review_count: Number(
+                  reviewResponse.data.pagination?.total || 0
+                ),
+              }
+            } catch (error) {
+              console.error(`Failed to load reviews for shop ${shop.id}:`, error)
+              return { ...shop, review_count: 0 }
+            }
+          })
+        )
+
+        setShops(shopsWithReviewCount)
       } else {
         setError(response.data.message || 'Failed to load shops.')
       }
