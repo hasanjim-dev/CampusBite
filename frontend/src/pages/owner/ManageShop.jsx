@@ -1,5 +1,5 @@
-
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import {
   Store,
@@ -18,22 +18,14 @@ import {
   Utensils,
   Building2,
   Upload,
+  Eye,
+  UtensilsCrossed,
+  X,
+  Circle,
 } from 'lucide-react'
 import BackButton from '../../components/common/BackButton'
 import api from '../../api/axios'
-
-const API_BASE_URL = (import.meta.env.VITE_API_URL || '')
-  .replace(/\/api\/?$/, '')
-
-function getImageUrl(imageUrl) {
-  if (!imageUrl) return ''
-
-  if (/^https?:\/\//i.test(imageUrl)) {
-    return imageUrl
-  }
-
-  return `${API_BASE_URL}${imageUrl.startsWith('/') ? '' : '/'}${imageUrl}`
-}
+import { getImageUrl } from '../../utils/imageUrl'
 
 const emptyShop = {
   name: '',
@@ -97,22 +89,18 @@ export default function ManageShop() {
   const [loadError, setLoadError] = useState('')
 
   useEffect(() => {
-    if (!logoFile) {
-      setLogoPreview('')
-      return
-    }
-
-    const preview = URL.createObjectURL(logoFile)
-    setLogoPreview(preview)
-
-    return () => URL.revokeObjectURL(preview)
-  }, [logoFile])
+    if (!logoPreview) return
+    return () => URL.revokeObjectURL(logoPreview)
+  }, [logoPreview])
 
   useEffect(() => {
+    let active = true
+
     const fetchShop = async () => {
       try {
         const response = await api.get('/shops/my-shop')
         const data = response.data.shop
+        if (!active) return
 
         setShopId(data.id)
         setShop({
@@ -125,6 +113,7 @@ export default function ManageShop() {
           logo_url: data.logo_url || '',
         })
       } catch (error) {
+        if (!active) return
         if (error.response?.status === 404) {
           setShopId(null)
           setShop(emptyShop)
@@ -135,12 +124,32 @@ export default function ManageShop() {
           )
         }
       } finally {
-        setLoading(false)
+        if (active) setLoading(false)
       }
     }
 
     fetchShop()
+    return () => {
+      active = false
+    }
   }, [])
+
+  const currentLogo = logoPreview || getImageUrl(shop.logo_url)
+
+  const completeness = useMemo(() => {
+    const checks = [
+      { label: 'Shop name', done: Boolean(shop.name.trim()) },
+      { label: 'Description', done: Boolean(shop.description.trim()) },
+      { label: 'Campus location', done: Boolean(shop.location.trim()) },
+      { label: 'Opening hours', done: Boolean(shop.opening_hours.trim()) },
+      { label: 'Phone number', done: Boolean(shop.contact_phone.trim()) },
+      { label: 'Email address', done: Boolean(shop.contact_email.trim()) },
+      { label: 'Shop logo', done: Boolean(currentLogo) },
+    ]
+    const completedCount = checks.filter((c) => c.done).length
+    const percent = Math.round((completedCount / checks.length) * 100)
+    return { checks, completedCount, percent }
+  }, [shop, currentLogo])
 
   const handleChange = (event) => {
     const { name, value } = event.target
@@ -149,7 +158,6 @@ export default function ManageShop() {
 
   const handleLogoChange = (event) => {
     const file = event.target.files?.[0]
-
     if (!file) return
 
     const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
@@ -167,7 +175,13 @@ export default function ManageShop() {
     }
 
     setLogoFile(file)
+    setLogoPreview(URL.createObjectURL(file))
     event.target.value = ''
+  }
+
+  const clearSelectedLogo = () => {
+    setLogoFile(null)
+    setLogoPreview('')
   }
 
   const handleSubmit = async (event) => {
@@ -181,7 +195,6 @@ export default function ManageShop() {
     setSaving(true)
 
     const formData = new FormData()
-
     formData.append('name', shop.name.trim())
     formData.append('description', shop.description.trim())
     formData.append('location', shop.location.trim())
@@ -209,7 +222,7 @@ export default function ManageShop() {
           logo_url: updated.logo_url || '',
         })
 
-        setLogoFile(null)
+        clearSelectedLogo()
         toast.success('Shop information updated successfully.')
       } else {
         const response = await api.post('/shops', formData)
@@ -226,13 +239,12 @@ export default function ManageShop() {
           logo_url: created.logo_url || '',
         })
 
-        setLogoFile(null)
+        clearSelectedLogo()
         toast.success('Your shop has been created successfully.')
       }
     } catch (error) {
       toast.error(
-        error.response?.data?.message ||
-          'Could not save shop information.'
+        error.response?.data?.message || 'Could not save shop information.'
       )
     } finally {
       setSaving(false)
@@ -263,19 +275,39 @@ export default function ManageShop() {
     )
   }
 
-  const currentLogo = logoPreview || getImageUrl(shop.logo_url)
-
   return (
     <div className="mx-auto max-w-6xl space-y-6 pb-12">
-      <BackButton fallback="/owner" />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <BackButton fallback="/owner" />
 
+        {shopId && (
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              to={`/shops/${shopId}`}
+              className="inline-flex items-center gap-2 rounded-xl border border-cyan-400/25 bg-cyan-400/10 px-4 py-2 text-xs font-bold text-cyan-200 transition hover:bg-cyan-400/20"
+            >
+              <Eye size={14} />
+              View Public Page
+            </Link>
+            <Link
+              to="/owner/menu"
+              className="inline-flex items-center gap-2 rounded-xl border border-teal-400/25 bg-teal-400/10 px-4 py-2 text-xs font-bold text-teal-200 transition hover:bg-teal-400/20"
+            >
+              <UtensilsCrossed size={14} />
+              Manage Menu
+            </Link>
+          </div>
+        )}
+      </div>
+
+      {/* Hero Header */}
       <section className="relative isolate overflow-hidden rounded-[30px] border border-slate-700/70 bg-gradient-to-br from-[#172b43] via-[#10243a] to-[#101a30] px-6 py-8 text-white shadow-2xl shadow-black/20 sm:px-9 sm:py-10">
         <div className="absolute -right-16 -top-24 -z-10 h-72 w-72 rounded-full bg-cyan-400/15 blur-3xl" />
         <div className="absolute -bottom-28 right-1/3 -z-10 h-64 w-64 rounded-full bg-violet-500/15 blur-3xl" />
 
         <div className="flex flex-col justify-between gap-7 md:flex-row md:items-center">
           <div className="max-w-xl">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/10 px-3.5 py-2 text-xs font-bold tracking-wide text-cyan-200">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/10 px-3.5 py-1.5 text-xs font-bold tracking-wide text-cyan-200">
               <Sparkles size={14} />
               OWNER STUDIO
             </div>
@@ -286,25 +318,42 @@ export default function ManageShop() {
 
             <p className="mt-3 max-w-lg text-sm leading-7 text-slate-300 sm:text-base">
               {shopId
-                ? 'Keep your shop profile fresh. Update your details and make it easier for students to discover you.'
+                ? 'Keep your shop profile fresh. Update your details and preview how students see your storefront.'
                 : 'Create your shop profile and introduce your food business to the CampusBite community.'}
             </p>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-300">
-              <span className="flex items-center gap-2">
-                <CheckCircle2 size={15} className="text-teal-300" />
-                Shop profile
-              </span>
-              <span className="h-1 w-1 rounded-full bg-slate-500" />
-              <span className="flex items-center gap-2">
-                <CheckCircle2 size={15} className="text-teal-300" />
-                Contact details
-              </span>
-              <span className="h-1 w-1 rounded-full bg-slate-500" />
-              <span className="flex items-center gap-2">
-                <CheckCircle2 size={15} className="text-teal-300" />
-                Brand identity
-              </span>
+            {/* Profile Completeness Bar */}
+            <div className="mt-6 max-w-md rounded-2xl border border-white/10 bg-[#0b1627]/65 p-4 backdrop-blur">
+              <div className="flex items-center justify-between text-xs font-bold">
+                <span className="text-slate-300">Profile Completeness</span>
+                <span className="text-teal-300">
+                  {completeness.percent}% ({completeness.completedCount}/
+                  {completeness.checks.length})
+                </span>
+              </div>
+              <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-slate-800">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-teal-400 to-cyan-400 transition-all duration-500"
+                  style={{ width: `${completeness.percent}%` }}
+                />
+              </div>
+              <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5">
+                {completeness.checks.map((check) => (
+                  <span
+                    key={check.label}
+                    className={`inline-flex items-center gap-1 text-[11px] font-semibold ${
+                      check.done ? 'text-teal-300' : 'text-slate-500'
+                    }`}
+                  >
+                    {check.done ? (
+                      <CheckCircle2 size={12} />
+                    ) : (
+                      <Circle size={12} />
+                    )}
+                    {check.label}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -337,7 +386,7 @@ export default function ManageShop() {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="grid items-start gap-6 lg:grid-cols-[1fr_320px]">
+        <div className="grid items-start gap-6 lg:grid-cols-[1fr_340px]">
           <div className="space-y-6">
             <section className="rounded-[26px] border border-slate-700/70 bg-[#172438] p-5 shadow-xl shadow-black/10 sm:p-7">
               <SectionHeading
@@ -430,6 +479,7 @@ export default function ManageShop() {
           </div>
 
           <aside className="space-y-6 lg:sticky lg:top-6">
+            {/* Logo Uploader */}
             <section className="overflow-hidden rounded-[26px] border border-slate-700/70 bg-[#172438] shadow-xl shadow-black/10">
               <div className="border-b border-slate-700/70 bg-[#1b2b42] px-5 py-5">
                 <div className="flex items-center gap-3">
@@ -450,23 +500,23 @@ export default function ManageShop() {
               <div className="p-5">
                 <label
                   htmlFor="shop-logo"
-                  className="group flex min-h-52 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-600 bg-[#111d30] text-center transition hover:border-cyan-400/60 hover:bg-cyan-400/5"
+                  className="group flex min-h-48 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-600 bg-[#111d30] text-center transition hover:border-cyan-400/60 hover:bg-cyan-400/5"
                 >
                   {currentLogo ? (
                     <img
                       src={currentLogo}
                       alt="Shop logo preview"
-                      className="h-52 w-full object-cover"
+                      className="h-48 w-full object-cover"
                     />
                   ) : (
                     <>
-                      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-cyan-400/15 bg-cyan-400/10 text-cyan-300 transition group-hover:scale-105">
-                        <ImagePlus size={29} />
+                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan-400/15 bg-cyan-400/10 text-cyan-300 transition group-hover:scale-105">
+                        <ImagePlus size={26} />
                       </div>
-                      <p className="mt-4 text-sm font-bold text-slate-200">
+                      <p className="mt-3 text-sm font-bold text-slate-200">
                         Upload shop logo
                       </p>
-                      <p className="mt-2 px-4 text-xs leading-5 text-slate-500">
+                      <p className="mt-1 px-4 text-xs leading-5 text-slate-500">
                         Choose an image from your device
                       </p>
                     </>
@@ -485,13 +535,26 @@ export default function ManageShop() {
                   <span className="text-xs text-slate-500">
                     JPG, PNG, WEBP · Max 5 MB
                   </span>
-                  <label
-                    htmlFor="shop-logo"
-                    className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-cyan-400/15 bg-cyan-400/10 px-3 py-2 text-xs font-bold text-cyan-300 transition hover:bg-cyan-400/20"
-                  >
-                    <Upload size={14} />
-                    {currentLogo ? 'Change' : 'Browse'}
-                  </label>
+                  <div className="flex items-center gap-2">
+                    {logoFile && (
+                      <button
+                        type="button"
+                        onClick={clearSelectedLogo}
+                        className="inline-flex items-center gap-1 rounded-xl border border-rose-400/25 bg-rose-400/10 px-2.5 py-2 text-xs font-bold text-rose-300 transition hover:bg-rose-400/20"
+                        title="Discard selected file"
+                      >
+                        <X size={13} />
+                        Undo
+                      </button>
+                    )}
+                    <label
+                      htmlFor="shop-logo"
+                      className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-cyan-400/15 bg-cyan-400/10 px-3 py-2 text-xs font-bold text-cyan-300 transition hover:bg-cyan-400/20"
+                    >
+                      <Upload size={14} />
+                      {currentLogo ? 'Change' : 'Browse'}
+                    </label>
+                  </div>
                 </div>
 
                 {logoFile && (
@@ -502,18 +565,55 @@ export default function ManageShop() {
               </div>
             </section>
 
-            <section className="rounded-[26px] border border-teal-400/15 bg-gradient-to-br from-[#153a3b] to-[#172b3d] p-5">
-              <div className="flex items-center gap-2 text-teal-300">
-                <Sparkles size={17} />
-                <h3 className="text-sm font-extrabold">Profile tip</h3>
+            {/* Live Student Card Preview */}
+            <section className="overflow-hidden rounded-[26px] border border-slate-700/70 bg-[#142238] shadow-xl shadow-black/15">
+              <div className="flex items-center justify-between border-b border-slate-700/70 bg-[#1b2b42] px-5 py-3.5">
+                <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-300">
+                  <Eye size={14} />
+                  Live Student Preview
+                </span>
+                <span className="rounded-full bg-teal-400/15 px-2.5 py-0.5 text-[10px] font-bold text-teal-200">
+                  Real-time
+                </span>
               </div>
-              <p className="mt-3 text-sm leading-6 text-slate-300">
-                Use a clear shop logo and accurate contact details. A complete
-                profile helps students recognize and connect with your shop.
-              </p>
-              <div className="mt-4 flex items-center gap-2 border-t border-white/10 pt-4 text-xs font-semibold text-teal-300">
-                <CheckCircle2 size={15} />
-                Make your shop easy to discover
+
+              <div className="p-4">
+                <div className="overflow-hidden rounded-2xl border border-slate-700/70 bg-[#111c2e]">
+                  <div className="relative h-32 bg-gradient-to-br from-[#1b334b] to-[#101c2f]">
+                    {currentLogo ? (
+                      <img
+                        src={currentLogo}
+                        alt="Preview cover"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-teal-300/60">
+                        <Store size={34} />
+                      </div>
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#081220] via-transparent to-black/20" />
+                    <p className="absolute bottom-2.5 left-3 right-3 truncate text-sm font-extrabold text-white">
+                      {shop.name.trim() || 'Your Shop Name'}
+                    </p>
+                  </div>
+
+                  <div className="space-y-2.5 p-3.5">
+                    <p className="line-clamp-2 text-xs leading-5 text-slate-400">
+                      {shop.description.trim() ||
+                        'Your shop description will appear here for students.'}
+                    </p>
+                    <div className="space-y-1.5 border-t border-slate-700/60 pt-2.5 text-[11px] text-slate-300">
+                      <p className="flex items-center gap-1.5 truncate">
+                        <MapPin size={12} className="shrink-0 text-teal-300" />
+                        {shop.location.trim() || 'Campus location'}
+                      </p>
+                      <p className="flex items-center gap-1.5 truncate">
+                        <Clock size={12} className="shrink-0 text-cyan-300" />
+                        {shop.opening_hours.trim() || 'Opening hours'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
               </div>
             </section>
           </aside>
@@ -522,7 +622,9 @@ export default function ManageShop() {
         <div className="flex flex-col-reverse gap-4 rounded-[26px] border border-slate-700/70 bg-[#172438] p-5 shadow-xl shadow-black/10 sm:flex-row sm:items-center sm:justify-between sm:px-7">
           <div>
             <p className="text-sm font-extrabold text-white">
-              {shopId ? 'Ready to update your shop?' : 'Ready to launch your shop?'}
+              {shopId
+                ? 'Ready to update your shop?'
+                : 'Ready to launch your shop?'}
             </p>
             <p className="mt-1 text-xs leading-5 text-slate-400">
               Your information will be saved to your shop profile.
