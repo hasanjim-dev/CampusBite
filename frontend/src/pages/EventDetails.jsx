@@ -1,6 +1,6 @@
-
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import toast from 'react-hot-toast'
 import {
   ArrowLeft,
   CalendarDays,
@@ -23,58 +23,23 @@ import {
   Mail,
   Phone,
   ChevronRight,
+  CalendarPlus,
+  X,
 } from 'lucide-react'
 import api from '../api/axios'
 import { useAuth } from '../context/AuthContext'
+import { getImageUrl } from '../utils/imageUrl'
+import {
+  downloadEventIcs,
+  formatDuration,
+  formatEventDate,
+  formatEventTime,
+  getEventStatus,
+} from '../components/events/eventUtils'
 
-const API_BASE_URL = (import.meta.env.VITE_API_URL || '')
-  .replace(/\/api\/?$/, '')
-
-function getImageUrl(imageUrl) {
-  if (!imageUrl) return ''
-
-  if (/^https?:\/\//i.test(imageUrl)) {
-    return imageUrl
-  }
-
-  return `${API_BASE_URL}${imageUrl.startsWith('/') ? '' : '/'}${imageUrl}`
-}
-
-function formatDate(date) {
-  if (!date) return 'Date not specified'
-
-  const [year, month, day] = String(date)
-    .split('T')[0]
-    .split('-')
-
-  return new Date(
-    Number(year),
-    Number(month) - 1,
-    Number(day)
-  ).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })
-}
-
-function formatTime(time) {
-  if (!time) return 'Not specified'
-
-  const [hour, minute] = String(time).split(':')
-  const date = new Date()
-
-  date.setHours(Number(hour), Number(minute), 0, 0)
-
-  return date.toLocaleTimeString('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-  })
-}
-
-function DetailItem({ icon: Icon, label, value }) {
+function DetailItem({ icon: Icon, label, value, subtext }) {
   return (
-    <div className="group flex items-start gap-4 rounded-2xl border border-white/[0.07] bg-[#0b1629] p-4 transition hover:border-cyan-400/20 hover:bg-[#101e34]">
+    <div className="group flex items-start gap-4 rounded-2xl border border-white/[0.07] bg-[#0b1629] p-4 transition hover:border-cyan-400/25 hover:bg-[#101e34]">
       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-cyan-400/20 bg-cyan-400/10">
         <Icon size={20} className="text-cyan-300" />
       </span>
@@ -86,6 +51,11 @@ function DetailItem({ icon: Icon, label, value }) {
         <p className="mt-1 break-words text-sm font-bold text-slate-200 md:text-base">
           {value}
         </p>
+        {subtext && (
+          <p className="mt-0.5 text-xs font-medium text-cyan-300/80">
+            {subtext}
+          </p>
+        )}
       </div>
     </div>
   )
@@ -106,10 +76,79 @@ function EventDetailsSkeleton() {
           <div className="h-4 w-4/5 rounded bg-white/[0.06]" />
 
           <div className="grid gap-4 pt-5 sm:grid-cols-2">
-            {[1, 2, 3, 4].map(item => (
+            {[1, 2, 3, 4].map((item) => (
               <div key={item} className="h-20 rounded-2xl bg-white/[0.06]" />
             ))}
           </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function RemoveParticipantModal({
+  participant,
+  removing,
+  onConfirm,
+  onCancel,
+}) {
+  useEffect(() => {
+    if (!participant) return
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && !removing) onCancel()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [participant, removing, onCancel])
+
+  if (!participant) return null
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      onClick={() => !removing && onCancel()}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Confirm participant removal"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md rounded-3xl border border-rose-400/20 bg-[#121f34] p-6 shadow-2xl"
+      >
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-rose-400/25 bg-rose-500/15 text-rose-400">
+          <Trash2 size={22} />
+        </div>
+
+        <h3 className="mt-4 text-xl font-extrabold text-white">
+          Remove {participant.user_name}?
+        </h3>
+        <p className="mt-2 text-sm leading-6 text-slate-400">
+          This will remove them from this event and deactivate their event shop.
+        </p>
+
+        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <button
+            type="button"
+            disabled={removing}
+            onClick={onCancel}
+            className="rounded-xl border border-slate-700 bg-slate-800 px-5 py-2.5 text-sm font-bold text-slate-300 transition hover:bg-slate-700 disabled:opacity-50"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            disabled={removing}
+            onClick={onConfirm}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-500 px-5 py-2.5 text-sm font-extrabold text-white transition hover:bg-rose-400 disabled:opacity-60"
+          >
+            {removing ? (
+              <RefreshCw size={15} className="animate-spin" />
+            ) : (
+              <Trash2 size={15} />
+            )}
+            {removing ? 'Removing...' : 'Remove Participant'}
+          </button>
         </div>
       </div>
     </div>
@@ -125,6 +164,7 @@ export default function EventDetails() {
   const [event, setEvent] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [heroImageFailed, setHeroImageFailed] = useState(false)
 
   const [participants, setParticipants] = useState([])
   const [eligibleUsers, setEligibleUsers] = useState([])
@@ -132,65 +172,119 @@ export default function EventDetails() {
   const [participantSearch, setParticipantSearch] = useState('')
   const [participantDropdownOpen, setParticipantDropdownOpen] = useState(false)
   const [addingParticipant, setAddingParticipant] = useState(false)
-  const [removingParticipantId, setRemovingParticipantId] = useState(null)
-  const [expandedParticipantShopId, setExpandedParticipantShopId] = useState(null)
+  const [participantToRemove, setParticipantToRemove] = useState(null)
+  const [removingParticipant, setRemovingParticipant] = useState(false)
+  const [expandedParticipantShopId, setExpandedParticipantShopId] =
+    useState(null)
+  const [shopSearch, setShopSearch] = useState('')
 
-  const fetchEvent = async () => {
+  const refreshEvent = useCallback(async () => {
     try {
-      setLoading(true)
       setError('')
-
       const response = await api.get(`/events/${id}`)
-
       if (response.data.success) {
         setEvent(response.data.data)
+        setHeroImageFailed(false)
       } else {
         setError(response.data.message || 'Failed to load event.')
       }
     } catch (err) {
-      setError(
-        err.response?.data?.message || 'Unable to load event details.'
-      )
+      setError(err.response?.data?.message || 'Unable to load event details.')
     } finally {
       setLoading(false)
     }
-  }
+  }, [id])
 
-  const fetchParticipants = async () => {
+  const refreshParticipants = useCallback(async () => {
     try {
       const response = await api.get(`/events/${id}/participants`)
-
       if (response.data.success) {
         setParticipants(response.data.participants || [])
       }
     } catch (err) {
-      alert(err.response?.data?.message || 'Failed to load event participants.')
+      toast.error(
+        err.response?.data?.message || 'Failed to load event participants.'
+      )
     }
-  }
+  }, [id])
 
-  const fetchEligibleUsers = async () => {
-    try {
-      const response = await api.get('/admin/users?page=1&limit=100')
+  useEffect(() => {
+    let cancelled = false
 
-      if (response.data.success) {
-        setEligibleUsers(
-          (response.data.users || []).filter(
-            account =>
-              account.status === 'active' &&
-              ['student', 'shop_owner'].includes(account.role)
+    const initEvent = async () => {
+      try {
+        const response = await api.get(`/events/${id}`)
+        if (cancelled) return
+
+        if (response.data.success) {
+          setEvent(response.data.data)
+          setHeroImageFailed(false)
+          setError('')
+        } else {
+          setError(response.data.message || 'Failed to load event.')
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err.response?.data?.message || 'Unable to load event details.'
           )
-        )
+        }
+      } finally {
+        if (!cancelled) setLoading(false)
       }
-    } catch (err) {
-      alert(err.response?.data?.message || 'Failed to load eligible users.')
     }
-  }
+
+    initEvent()
+    return () => {
+      cancelled = true
+    }
+  }, [id])
+
+  useEffect(() => {
+    if (!isAdmin) return
+    let cancelled = false
+
+    const initAdminData = async () => {
+      try {
+        const [partRes, usersRes] = await Promise.all([
+          api.get(`/events/${id}/participants`),
+          api.get('/admin/users?page=1&limit=100'),
+        ])
+
+        if (cancelled) return
+
+        if (partRes.data.success) {
+          setParticipants(partRes.data.participants || [])
+        }
+        if (usersRes.data.success) {
+          setEligibleUsers(
+            (usersRes.data.users || []).filter(
+              (account) =>
+                account.status === 'active' &&
+                ['student', 'shop_owner'].includes(account.role)
+            )
+          )
+        }
+      } catch (err) {
+        if (!cancelled) {
+          toast.error(
+            err.response?.data?.message || 'Failed to load admin event data.'
+          )
+        }
+      }
+    }
+
+    initAdminData()
+    return () => {
+      cancelled = true
+    }
+  }, [isAdmin, id])
 
   const handleAddParticipant = async (e) => {
     e.preventDefault()
 
     if (!selectedParticipant) {
-      alert('Please select a student or shop owner.')
+      toast.error('Please select a student or shop owner.')
       return
     }
 
@@ -202,59 +296,49 @@ export default function EventDetails() {
       })
 
       if (response.data.success) {
-        alert(response.data.message || 'Participant added successfully.')
+        toast.success(
+          response.data.message || 'Participant added successfully.'
+        )
         setSelectedParticipant('')
         setParticipantSearch('')
         setParticipantDropdownOpen(false)
 
-        await Promise.all([fetchParticipants(), fetchEvent()])
+        await Promise.all([refreshParticipants(), refreshEvent()])
       }
     } catch (err) {
-      alert(err.response?.data?.message || 'Failed to add participant.')
+      toast.error(err.response?.data?.message || 'Failed to add participant.')
     } finally {
       setAddingParticipant(false)
     }
   }
 
-  const handleRemoveParticipant = async (userId) => {
-    if (!window.confirm('Remove this participant and deactivate their event shop?')) {
-      return
-    }
+  const confirmRemoveParticipant = async () => {
+    if (!participantToRemove) return
 
     try {
-      setRemovingParticipantId(userId)
+      setRemovingParticipant(true)
 
       const response = await api.delete(
-        `/events/${id}/participants/${userId}`
+        `/events/${id}/participants/${participantToRemove.user_id}`
       )
 
       if (response.data.success) {
-        alert(response.data.message || 'Participant removed.')
-        await Promise.all([fetchParticipants(), fetchEvent()])
+        toast.success(response.data.message || 'Participant removed.')
+        setParticipantToRemove(null)
+        await Promise.all([refreshParticipants(), refreshEvent()])
       }
     } catch (err) {
-      alert(err.response?.data?.message || 'Failed to remove participant.')
+      toast.error(
+        err.response?.data?.message || 'Failed to remove participant.'
+      )
     } finally {
-      setRemovingParticipantId(null)
+      setRemovingParticipant(false)
     }
   }
 
-  useEffect(() => {
-    fetchEvent()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id])
-
-  useEffect(() => {
-    if (isAdmin) {
-      fetchParticipants()
-      fetchEligibleUsers()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAdmin, id])
-
   const handleShare = async () => {
     try {
-      if (navigator.share) {
+      if (navigator.share && event?.name) {
         await navigator.share({
           title: event.name,
           text: event.description || '',
@@ -262,14 +346,59 @@ export default function EventDetails() {
         })
       } else {
         await navigator.clipboard.writeText(window.location.href)
-        alert('Event link copied!')
+        toast.success('Event link copied to clipboard!')
       }
     } catch (err) {
       if (err.name !== 'AbortError') {
-        alert('Unable to share event.')
+        try {
+          await navigator.clipboard.writeText(window.location.href)
+          toast.success('Event link copied to clipboard!')
+        } catch {
+          toast.error('Unable to share event.')
+        }
       }
     }
   }
+
+  const handleAddToCalendar = () => {
+    if (downloadEventIcs(event)) {
+      toast.success('Calendar invite (.ics) downloaded.')
+    } else {
+      toast.error('No valid event date available for calendar export.')
+    }
+  }
+
+  const participantShops = useMemo(
+    () => event?.participant_shops || [],
+    [event]
+  )
+
+  const filteredShops = useMemo(() => {
+    const q = shopSearch.trim().toLowerCase()
+    if (!q) return participantShops
+
+    return participantShops.filter((shop) => {
+      const shopMatch =
+        shop.name?.toLowerCase().includes(q) ||
+        shop.participant_name?.toLowerCase().includes(q) ||
+        shop.location?.toLowerCase().includes(q) ||
+        shop.description?.toLowerCase().includes(q)
+
+      const dishMatch = (shop.food_items || []).some((item) =>
+        item.name?.toLowerCase().includes(q)
+      )
+
+      return shopMatch || dishMatch
+    })
+  }, [participantShops, shopSearch])
+
+  const myParticipantShop = useMemo(
+    () =>
+      participantShops.find(
+        (shop) => Number(shop.user_id) === Number(user?.id)
+      ),
+    [participantShops, user?.id]
+  )
 
   if (loading) {
     return <EventDetailsSkeleton />
@@ -288,12 +417,13 @@ export default function EventDetails() {
           </h2>
 
           <p className="mt-2 text-sm text-slate-400">
-            We couldn't find the event you're looking for.
+            We couldn&apos;t find the event you&apos;re looking for.
           </p>
 
           <button
+            type="button"
             onClick={() => navigate('/events')}
-            className="mt-7 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 px-6 py-3 text-sm font-bold text-white transition hover:brightness-110"
+            className="mt-7 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 px-6 py-3 text-sm font-bold text-[#06202a] transition hover:brightness-110"
           >
             <ArrowLeft size={17} />
             Back to Events
@@ -304,45 +434,69 @@ export default function EventDetails() {
   }
 
   const activeParticipants = participants.filter(
-    participant => participant.status === 'active'
+    (participant) => participant.status === 'active'
   )
 
   const availableParticipants = eligibleUsers.filter(
-    account => !activeParticipants.some(
-      participant => Number(participant.user_id) === Number(account.id)
-    )
+    (account) =>
+      !activeParticipants.some(
+        (participant) => Number(participant.user_id) === Number(account.id)
+      )
   )
 
-  const filteredParticipants = availableParticipants.filter(account => {
-    const search = participantSearch.trim().toLowerCase()
-
+  const filteredParticipants = availableParticipants.filter((account) => {
+    const query = participantSearch.trim().toLowerCase()
     return (
-      !search ||
-      String(account.name || '').toLowerCase().includes(search) ||
-      String(account.id).includes(search)
+      !query ||
+      String(account.name || '').toLowerCase().includes(query) ||
+      String(account.id).includes(query)
     )
   })
 
-  const participantShops = event.participant_shops || []
+  const status = getEventStatus(event)
+  const duration = formatDuration(event.start_time, event.end_time)
+  const totalDishes = participantShops.reduce(
+    (sum, s) => sum + (s.food_items?.length || 0),
+    0
+  )
+  const heroImageUrl = getImageUrl(event.image_url)
 
   return (
     <div className="mx-auto max-w-6xl px-1 pb-14">
-      <button
-        onClick={() => navigate('/events')}
-        className="group mb-7 inline-flex items-center gap-2 text-sm font-bold text-slate-400 transition-colors hover:text-cyan-300"
-      >
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-[#111c30] transition group-hover:border-cyan-400/20 group-hover:bg-cyan-400/10">
-          <ArrowLeft size={17} />
-        </span>
-        Back to Events
-      </button>
+      {/* Top Bar */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => navigate('/events')}
+          className="group inline-flex items-center gap-2 text-sm font-bold text-slate-400 transition-colors hover:text-cyan-300"
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-[#111c30] transition group-hover:border-cyan-400/20 group-hover:bg-cyan-400/10">
+            <ArrowLeft size={17} />
+          </span>
+          Back to Events
+        </button>
 
-      <article className="overflow-hidden rounded-[2rem] border border-white/[0.08] bg-[#111c30] shadow-2xl shadow-black/20">
+        {myParticipantShop && (
+          <button
+            type="button"
+            onClick={() => navigate(`/events/${id}/my-shop`)}
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-400 to-cyan-400 px-4 py-2 text-xs font-extrabold text-[#06202a] shadow-lg transition hover:brightness-110"
+          >
+            <Store size={14} />
+            Manage My Event Shop
+            <ExternalLink size={13} />
+          </button>
+        )}
+      </div>
+
+      {/* Hero Card */}
+      <article className="overflow-hidden rounded-[2rem] border border-white/[0.08] bg-[#111c30] shadow-2xl shadow-black/25">
         <div className="relative h-64 bg-gradient-to-br from-[#123b52] via-[#12334b] to-[#172342] sm:h-80 md:h-[430px]">
-          {event.image_url ? (
+          {heroImageUrl && !heroImageFailed ? (
             <img
-              src={getImageUrl(event.image_url)}
+              src={heroImageUrl}
               alt={event.name}
+              onError={() => setHeroImageFailed(true)}
               className="h-full w-full object-cover"
             />
           ) : (
@@ -354,30 +508,57 @@ export default function EventDetails() {
             </div>
           )}
 
-          <div className="absolute inset-0 bg-gradient-to-t from-[#07111f] via-[#07111f]/20 to-transparent" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07111f] via-[#07111f]/25 to-black/20" />
 
-          <div className="absolute left-5 top-5">
-            <span className="inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-[#0b1728]/80 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-cyan-200 shadow-lg backdrop-blur-md">
-              <Sparkles size={14} />
+          <div className="absolute left-5 right-5 top-5 flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-[#0b1728]/80 px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-cyan-200 shadow-lg backdrop-blur-md">
+              <Sparkles size={13} />
               Campus Event
+            </span>
+
+            <span
+              className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-extrabold shadow-lg backdrop-blur-md ${
+                status.key === 'live' || status.key === 'today'
+                  ? 'border-emerald-300/35 bg-emerald-500/25 text-emerald-200'
+                  : status.isPast
+                    ? 'border-slate-400/25 bg-slate-900/85 text-slate-300'
+                    : 'border-teal-300/30 bg-[#0b1728]/85 text-teal-200'
+              }`}
+            >
+              {(status.key === 'live' || status.key === 'today') && (
+                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+              )}
+              {status.countdown || status.label}
             </span>
           </div>
 
           <div className="absolute bottom-6 left-6 right-6 md:bottom-10 md:left-10">
-            <p className="mb-3 text-sm font-bold uppercase tracking-[0.2em] text-cyan-200">
+            <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-cyan-200 sm:text-sm">
               CAMPUSBITE COMMUNITY
             </p>
 
             <h1 className="max-w-3xl text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl md:text-5xl">
               {event.name}
             </h1>
+
+            <div className="mt-4 flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-200 sm:text-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0b1728]/70 px-3 py-1 backdrop-blur">
+                <Store size={14} className="text-teal-300" />
+                {participantShops.length}{' '}
+                {participantShops.length === 1 ? 'Shop' : 'Shops'}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0b1728]/70 px-3 py-1 backdrop-blur">
+                <UtensilsCrossed size={14} className="text-cyan-300" />
+                {totalDishes} {totalDishes === 1 ? 'Menu Item' : 'Menu Items'}
+              </span>
+            </div>
           </div>
         </div>
 
         <div className="p-6 md:p-10">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
             <div className="max-w-3xl">
-              <div className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-300">
+              <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-300">
                 <CalendarCheck size={16} />
                 Event Overview
               </div>
@@ -386,26 +567,28 @@ export default function EventDetails() {
                 About this event
               </h2>
 
-              <p className="mt-4 whitespace-pre-line text-sm leading-8 text-slate-400 md:text-base">
+              <p className="mt-4 whitespace-pre-line text-sm leading-8 text-slate-300/90 md:text-base">
                 {event.description || 'No description available.'}
               </p>
             </div>
 
             <div className="flex shrink-0 flex-wrap gap-3">
               <button
-                onClick={handleShare}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 py-3 text-sm font-bold text-slate-300 transition hover:border-cyan-400/30 hover:bg-cyan-400/10 hover:text-cyan-300"
+                type="button"
+                onClick={handleAddToCalendar}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-teal-400/25 bg-teal-400/10 px-4 py-3 text-sm font-bold text-teal-200 transition hover:bg-teal-400/20"
               >
-                <Share2 size={17} />
-                Share Event
+                <CalendarPlus size={17} />
+                Add to Calendar
               </button>
 
               <button
-                onClick={() => navigate('/events')}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-cyan-950/30 transition hover:brightness-110"
+                type="button"
+                onClick={handleShare}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm font-bold text-slate-300 transition hover:border-cyan-400/30 hover:bg-cyan-400/10 hover:text-cyan-300"
               >
-                Explore Events
-                <ArrowLeft size={16} className="rotate-180" />
+                <Share2 size={17} />
+                Share
               </button>
             </div>
           </div>
@@ -415,16 +598,15 @@ export default function EventDetails() {
               <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-400/20 bg-cyan-400/10">
                 <CalendarDays size={17} className="text-cyan-300" />
               </span>
-              <h3 className="font-extrabold text-white">
-                Event Information
-              </h3>
+              <h3 className="font-extrabold text-white">Event Information</h3>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <DetailItem
                 icon={CalendarDays}
                 label="Event Date"
-                value={formatDate(event.event_date)}
+                value={formatEventDate(event.event_date)}
+                subtext={status.countdown}
               />
 
               <DetailItem
@@ -432,9 +614,14 @@ export default function EventDetails() {
                 label="Event Time"
                 value={
                   event.start_time
-                    ? `${formatTime(event.start_time)}${event.end_time ? ` - ${formatTime(event.end_time)}` : ''}`
+                    ? `${formatEventTime(event.start_time)}${
+                        event.end_time
+                          ? ` – ${formatEventTime(event.end_time)}`
+                          : ''
+                      }`
                     : 'Not specified'
                 }
+                subtext={duration ? `Duration: ${duration}` : ''}
               />
 
               <DetailItem
@@ -455,7 +642,7 @@ export default function EventDetails() {
 
       {/* Admin: Manage Event Participants */}
       {isAdmin && (
-        <section className="mt-10 rounded-3xl border border-white/[0.08] bg-[#111c30] p-6 shadow-xl shadow-black/10 md:p-8">
+        <section className="mt-10 rounded-3xl border border-white/[0.08] bg-[#111c30] p-6 shadow-xl shadow-black/15 md:p-8">
           <div className="mb-6 flex items-center gap-3">
             <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-violet-400/20 bg-violet-400/10">
               <UserPlus size={21} className="text-violet-300" />
@@ -465,26 +652,34 @@ export default function EventDetails() {
               <h3 className="font-extrabold text-white">
                 Manage Event Participants
               </h3>
-              <p className="mt-1 text-xs text-slate-500">
-                Add students or shop owners. Each participant receives an event shop.
+              <p className="mt-1 text-xs text-slate-400">
+                Add students or shop owners. Each participant receives an event
+                shop.
               </p>
             </div>
           </div>
 
-          <form onSubmit={handleAddParticipant} className="mb-6 flex flex-col gap-3 sm:flex-row">
+          <form
+            onSubmit={handleAddParticipant}
+            className="mb-6 flex flex-col gap-3 sm:flex-row"
+          >
             <div className="relative min-w-0 flex-1">
               <button
                 type="button"
                 onClick={() => {
-                  setParticipantDropdownOpen(open => !open)
+                  setParticipantDropdownOpen((open) => !open)
                   setParticipantSearch('')
                 }}
                 className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-[#0b1629] px-4 py-3.5 text-left text-sm outline-none transition hover:border-cyan-400/30"
                 aria-expanded={participantDropdownOpen}
               >
-                <span className={selectedParticipant ? 'text-slate-200' : 'text-slate-500'}>
+                <span
+                  className={
+                    selectedParticipant ? 'text-slate-200' : 'text-slate-500'
+                  }
+                >
                   {eligibleUsers.find(
-                    account => String(account.id) === selectedParticipant
+                    (account) => String(account.id) === selectedParticipant
                   )?.name || 'Select a student or shop owner'}
                 </span>
 
@@ -504,8 +699,8 @@ export default function EventDetails() {
                       <input
                         type="search"
                         value={participantSearch}
-                        onChange={e => setParticipantSearch(e.target.value)}
-                        onKeyDown={e => {
+                        onChange={(e) => setParticipantSearch(e.target.value)}
+                        onKeyDown={(e) => {
                           if (e.key === 'Enter') e.preventDefault()
                         }}
                         placeholder="Search by name or ID..."
@@ -515,7 +710,7 @@ export default function EventDetails() {
                   </div>
 
                   <div className="max-h-60 overflow-y-auto">
-                    {filteredParticipants.map(account => (
+                    {filteredParticipants.map((account) => (
                       <button
                         key={account.id}
                         type="button"
@@ -569,7 +764,7 @@ export default function EventDetails() {
 
           {activeParticipants.length > 0 ? (
             <div className="space-y-3">
-              {activeParticipants.map(participant => (
+              {activeParticipants.map((participant) => (
                 <div
                   key={participant.participant_id}
                   className="flex flex-col justify-between gap-3 rounded-2xl border border-white/[0.07] bg-[#0b1629] p-4 sm:flex-row sm:items-center"
@@ -596,15 +791,10 @@ export default function EventDetails() {
 
                   <button
                     type="button"
-                    onClick={() => handleRemoveParticipant(participant.user_id)}
-                    disabled={removingParticipantId === participant.user_id}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-2.5 text-sm font-bold text-rose-300 transition hover:bg-rose-400/15 disabled:opacity-50"
+                    onClick={() => setParticipantToRemove(participant)}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-2.5 text-sm font-bold text-rose-300 transition hover:bg-rose-400/15"
                   >
-                    {removingParticipantId === participant.user_id ? (
-                      <RefreshCw size={16} className="animate-spin" />
-                    ) : (
-                      <Trash2 size={16} />
-                    )}
+                    <Trash2 size={16} />
                     Remove
                   </button>
                 </div>
@@ -628,8 +818,8 @@ export default function EventDetails() {
       )}
 
       {/* Participant Event Shops */}
-      <section className="mt-12">
-        <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <section className="mt-12 space-y-6">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-cyan-400">
               Event Marketplace
@@ -646,13 +836,67 @@ export default function EventDetails() {
 
           <span className="inline-flex w-fit items-center gap-2 rounded-xl border border-cyan-400/20 bg-cyan-400/10 px-4 py-2.5 text-sm font-bold text-cyan-300">
             <Store size={17} />
-            {participantShops.length} Shops
+            {filteredShops.length} of {participantShops.length} Shops
           </span>
         </div>
 
-        {participantShops.length > 0 ? (
+        {participantShops.length > 0 && (
+          <div className="relative">
+            <Search
+              size={17}
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
+            />
+            <input
+              type="text"
+              value={shopSearch}
+              onChange={(e) => setShopSearch(e.target.value)}
+              placeholder="Search participant shops or dishes at this event..."
+              className="w-full rounded-2xl border border-slate-700/80 bg-[#111c30] py-3 pl-11 pr-11 text-sm text-slate-200 outline-none transition placeholder:text-slate-500 focus:border-cyan-400 focus:ring-4 focus:ring-cyan-400/10"
+            />
+            {shopSearch && (
+              <button
+                type="button"
+                onClick={() => setShopSearch('')}
+                aria-label="Clear participant shop search"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-cyan-300"
+              >
+                <X size={15} />
+              </button>
+            )}
+          </div>
+        )}
+
+        {participantShops.length === 0 ? (
+          <div className="rounded-3xl border border-white/[0.08] bg-[#111c30] px-6 py-16 text-center shadow-lg shadow-black/10">
+            <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-cyan-400/20 bg-cyan-400/10">
+              <Store size={30} className="text-cyan-300" />
+            </span>
+
+            <h3 className="text-xl font-extrabold text-white">
+              No participant shops yet
+            </h3>
+
+            <p className="mx-auto mt-2 max-w-sm text-sm text-slate-400">
+              Event participant shops will appear here once participants are
+              added.
+            </p>
+          </div>
+        ) : filteredShops.length === 0 ? (
+          <div className="rounded-3xl border border-dashed border-white/15 bg-[#111c30]/70 px-6 py-12 text-center">
+            <p className="text-sm font-semibold text-slate-300">
+              No participant shops or dishes match &ldquo;{shopSearch}&rdquo;.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShopSearch('')}
+              className="mt-3 text-xs font-bold text-cyan-300 hover:underline"
+            >
+              Show all shops
+            </button>
+          </div>
+        ) : (
           <div className="grid gap-5 md:grid-cols-2">
-            {participantShops.map(shop => {
+            {filteredShops.map((shop) => {
               const isMyShop = Number(user?.id) === Number(shop.user_id)
               const isExpanded =
                 expandedParticipantShopId === shop.event_shop_id
@@ -660,13 +904,13 @@ export default function EventDetails() {
               return (
                 <article
                   key={shop.event_shop_id}
-                  className="overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111c30] shadow-lg shadow-black/10 transition-all duration-300 hover:border-cyan-400/20"
+                  className="overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111c30] shadow-lg shadow-black/10 transition-all duration-300 hover:border-cyan-400/25"
                 >
                   <div className="p-5">
                     <button
                       type="button"
                       onClick={() =>
-                        setExpandedParticipantShopId(current =>
+                        setExpandedParticipantShopId((current) =>
                           current === shop.event_shop_id
                             ? null
                             : shop.event_shop_id
@@ -688,17 +932,25 @@ export default function EventDetails() {
                       )}
 
                       <div className="min-w-0 flex-1">
-                        <h3 className="break-words text-lg font-extrabold text-white transition-colors hover:text-cyan-300">
-                          {shop.name}
-                        </h3>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="break-words text-lg font-extrabold text-white transition-colors hover:text-cyan-300">
+                            {shop.name}
+                          </h3>
+                          <span className="rounded-full border border-cyan-400/20 bg-cyan-400/10 px-2 py-0.5 text-[10px] font-bold text-cyan-300">
+                            {shop.food_items?.length || 0} dishes
+                          </span>
+                        </div>
 
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-1 text-xs text-slate-400">
                           Managed by {shop.participant_name}
                         </p>
 
                         {shop.location && (
                           <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-400">
-                            <MapPin size={13} className="shrink-0 text-cyan-400" />
+                            <MapPin
+                              size={13}
+                              className="shrink-0 text-cyan-400"
+                            />
                             {shop.location}
                           </p>
                         )}
@@ -719,24 +971,24 @@ export default function EventDetails() {
                       </p>
                     )}
 
-                    <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-500">
+                    <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-400">
                       {shop.contact_phone && (
                         <span className="inline-flex items-center gap-1.5">
-                          <Phone size={13} />
+                          <Phone size={13} className="text-emerald-400" />
                           {shop.contact_phone}
                         </span>
                       )}
 
                       {shop.contact_email && (
                         <span className="inline-flex items-center gap-1.5 break-all">
-                          <Mail size={13} />
+                          <Mail size={13} className="text-violet-400" />
                           {shop.contact_email}
                         </span>
                       )}
 
                       {shop.opening_hours && (
                         <span className="inline-flex items-center gap-1.5">
-                          <Clock size={13} />
+                          <Clock size={13} className="text-cyan-400" />
                           {shop.opening_hours}
                         </span>
                       )}
@@ -746,10 +998,10 @@ export default function EventDetails() {
                       <button
                         type="button"
                         onClick={() => navigate(`/events/${id}/my-shop`)}
-                        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 px-4 py-3 text-sm font-bold text-white transition hover:brightness-110"
+                        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 px-4 py-2.5 text-xs font-extrabold text-[#06202a] transition hover:brightness-110"
                       >
                         Manage Your Event Shop
-                        <ExternalLink size={15} />
+                        <ExternalLink size={14} />
                       </button>
                     )}
                   </div>
@@ -763,7 +1015,7 @@ export default function EventDetails() {
 
                       {shop.food_items?.length > 0 ? (
                         <div className="space-y-3">
-                          {shop.food_items.map(item => (
+                          {shop.food_items.map((item) => (
                             <div
                               key={item.id}
                               className="flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-[#111c30] p-3"
@@ -835,22 +1087,15 @@ export default function EventDetails() {
               )
             })}
           </div>
-        ) : (
-          <div className="rounded-3xl border border-white/[0.08] bg-[#111c30] px-6 py-16 text-center shadow-lg shadow-black/10">
-            <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-cyan-400/20 bg-cyan-400/10">
-              <Store size={30} className="text-cyan-300" />
-            </span>
-
-            <h3 className="text-xl font-extrabold text-white">
-              No participant shops yet
-            </h3>
-
-            <p className="mx-auto mt-2 max-w-sm text-sm text-slate-400">
-              Event participant shops will appear here once participants are added.
-            </p>
-          </div>
         )}
       </section>
+
+      <RemoveParticipantModal
+        participant={participantToRemove}
+        removing={removingParticipant}
+        onConfirm={confirmRemoveParticipant}
+        onCancel={() => setParticipantToRemove(null)}
+      />
     </div>
   )
 }

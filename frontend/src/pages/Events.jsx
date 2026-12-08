@@ -1,38 +1,31 @@
-
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import toast from 'react-hot-toast'
 import {
   CalendarDays,
   MapPin,
-  Clock,
   Search,
-  ArrowRight,
   Plus,
   X,
-  Pencil,
-  Trash2,
   Image as ImageIcon,
-  Upload,
   Sparkles,
   CalendarCheck,
   RefreshCw,
   AlertCircle,
+  LayoutGrid,
+  List,
+  ArrowUpDown,
+  Store,
+  Trash2,
+  Clock,
+  SlidersHorizontal,
 } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
 import api from '../api/axios'
 import { useAuth } from '../context/AuthContext'
-
-const API_BASE_URL = (import.meta.env.VITE_API_URL || '')
-  .replace(/\/api\/?$/, '')
-
-function getImageUrl(imageUrl) {
-  if (!imageUrl) return ''
-
-  if (/^https?:\/\//i.test(imageUrl)) {
-    return imageUrl
-  }
-
-  return `${API_BASE_URL}${imageUrl.startsWith('/') ? '' : '/'}${imageUrl}`
-}
+import { getImageUrl } from '../utils/imageUrl'
+import EventCard from '../components/events/EventCard'
+import EventFormPanel from '../components/events/EventFormPanel'
+import { getEventStatus, timeToMinutes } from '../components/events/eventUtils'
 
 const initialFormData = {
   name: '',
@@ -44,196 +37,34 @@ const initialFormData = {
   image_url: '',
 }
 
-function formatDate(date) {
-  if (!date) return 'Date not specified'
-
-  const [year, month, day] = String(date).split('T')[0].split('-')
-
-  return new Date(
-    Number(year),
-    Number(month) - 1,
-    Number(day)
-  ).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })
-}
-
-function formatTime(time) {
-  if (!time) return 'Time not specified'
-
-  const [hour, minute] = String(time).split(':')
-  const date = new Date()
-
-  date.setHours(Number(hour), Number(minute), 0, 0)
-
-  return date.toLocaleTimeString('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-  })
-}
-
-const inputClass =
-  'w-full rounded-xl border border-slate-700/80 bg-slate-950/70 px-4 py-3.5 text-sm text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-cyan-400 focus:ring-4 focus:ring-cyan-400/10'
-
-function SectionHeading({ eyebrow, title, description }) {
-  return (
-    <div className="mb-7">
-      <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-cyan-400">
-        {eyebrow}
-      </p>
-      <h2 className="text-2xl font-extrabold tracking-tight text-white md:text-3xl">
-        {title}
-      </h2>
-      {description && (
-        <p className="mt-2 text-sm text-slate-400">
-          {description}
-        </p>
-      )}
-    </div>
-  )
-}
-
-function EventCard({ event, isAdmin, onEdit, onDelete, onView }) {
-  const eventDate = event.event_date
-    ? new Date(`${String(event.event_date).split('T')[0]}T00:00:00`)
-    : null
-
-  return (
-    <article className="group overflow-hidden rounded-3xl border border-slate-800/90 bg-slate-900/85 shadow-lg shadow-black/10 transition-all duration-300 hover:-translate-y-1 hover:border-cyan-500/40 hover:shadow-xl hover:shadow-cyan-950/20">
-      <div className="relative h-56 overflow-hidden bg-slate-800">
-        {event.image_url ? (
-          <img
-            src={getImageUrl(event.image_url)}
-            alt={event.name}
-            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-          />
-        ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-slate-800 via-slate-900 to-cyan-950">
-            <CalendarDays size={55} className="text-cyan-400/70" />
-            <span className="mt-3 text-sm font-semibold text-cyan-200/70">
-              Campus Event
-            </span>
+function EventSkeleton({ viewMode = 'grid' }) {
+  if (viewMode === 'list') {
+    return (
+      <div className="space-y-5">
+        {[1, 2, 3].map((item) => (
+          <div
+            key={item}
+            className="flex flex-col overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/90 animate-pulse sm:flex-row"
+          >
+            <div className="h-52 bg-slate-800 sm:h-auto sm:w-72" />
+            <div className="flex-1 space-y-4 p-6">
+              <div className="h-5 w-1/3 rounded-lg bg-slate-800" />
+              <div className="h-4 w-3/4 rounded-lg bg-slate-800" />
+              <div className="grid gap-3 pt-2 sm:grid-cols-3">
+                <div className="h-12 rounded-xl bg-slate-800" />
+                <div className="h-12 rounded-xl bg-slate-800" />
+                <div className="h-12 rounded-xl bg-slate-800" />
+              </div>
+            </div>
           </div>
-        )}
-
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/10 to-slate-950/20" />
-
-        <div className="absolute left-4 top-4">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/70 px-3 py-1.5 text-xs font-bold text-cyan-200 shadow-lg backdrop-blur-xl">
-            <Sparkles size={13} />
-            Campus Event
-          </span>
-        </div>
-
-        <div className="absolute bottom-4 left-4 flex min-w-[68px] flex-col items-center rounded-2xl border border-white/10 bg-slate-950/85 px-3 py-2 text-center shadow-xl backdrop-blur-xl">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-400">
-            {eventDate
-              ? eventDate.toLocaleDateString('en-US', { month: 'short' })
-              : 'DATE'}
-          </p>
-          <p className="text-2xl font-black leading-tight text-white">
-            {eventDate ? eventDate.getDate() : '--'}
-          </p>
-        </div>
-
-        <div className="absolute bottom-5 right-4 rounded-full border border-white/10 bg-slate-950/60 px-3 py-1.5 text-[11px] font-semibold text-slate-200 backdrop-blur-md">
-          Community
-        </div>
+        ))}
       </div>
+    )
+  }
 
-      <div className="p-5 md:p-6">
-        <h3 className="line-clamp-2 text-xl font-extrabold leading-snug text-white transition-colors group-hover:text-cyan-300">
-          {event.name}
-        </h3>
-
-        <p className="mb-5 mt-3 line-clamp-2 min-h-10 text-sm leading-relaxed text-slate-400">
-          {event.description || 'Join us for this exciting campus event.'}
-        </p>
-
-        <div className="space-y-3 border-t border-slate-800 pt-5">
-          <div className="flex items-center gap-3 text-sm">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-400/10 bg-cyan-400/10">
-              <CalendarDays size={17} className="text-cyan-400" />
-            </span>
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                Event date
-              </p>
-              <p className="font-semibold text-slate-200">
-                {formatDate(event.event_date)}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 text-sm">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-violet-400/10 bg-violet-400/10">
-              <Clock size={17} className="text-violet-400" />
-            </span>
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                Event time
-              </p>
-              <p className="font-semibold text-slate-200">
-                {event.start_time
-                  ? `${formatTime(event.start_time)}${event.end_time ? ` - ${formatTime(event.end_time)}` : ''}`
-                  : 'Time not specified'}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 text-sm">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-400/10 bg-emerald-400/10">
-              <MapPin size={17} className="text-emerald-400" />
-            </span>
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                Location
-              </p>
-              <p className="truncate font-semibold text-slate-200">
-                {event.location || 'Location not specified'}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {isAdmin && (
-          <div className="mt-6 grid grid-cols-2 gap-3">
-            <button
-              onClick={() => onEdit(event)}
-              className="flex items-center justify-center gap-2 rounded-xl border border-blue-400/20 bg-blue-500/10 py-3 text-sm font-bold text-blue-300 transition hover:border-blue-400/40 hover:bg-blue-500/20"
-            >
-              <Pencil size={15} />
-              Edit
-            </button>
-
-            <button
-              onClick={() => onDelete(event)}
-              className="flex items-center justify-center gap-2 rounded-xl border border-rose-400/20 bg-rose-500/10 py-3 text-sm font-bold text-rose-300 transition hover:border-rose-400/40 hover:bg-rose-500/20"
-            >
-              <Trash2 size={15} />
-              Delete
-            </button>
-          </div>
-        )}
-
-        <button
-          onClick={() => onView(event)}
-          className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-950/20 transition hover:from-cyan-400 hover:to-teal-400"
-        >
-          Explore Event
-          <ArrowRight size={17} />
-        </button>
-      </div>
-    </article>
-  )
-}
-
-function EventSkeleton() {
   return (
     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {[1, 2, 3].map(item => (
+      {[1, 2, 3, 4, 5, 6].map((item) => (
         <div
           key={item}
           className="overflow-hidden rounded-3xl border border-slate-800 bg-slate-900 animate-pulse"
@@ -251,41 +82,109 @@ function EventSkeleton() {
   )
 }
 
+function DeleteEventModal({ event, deleting, onConfirm, onCancel }) {
+  useEffect(() => {
+    if (!event) return
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && !deleting) onCancel()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [event, deleting, onCancel])
+
+  if (!event) return null
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      onClick={() => !deleting && onCancel()}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Confirm event deletion"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md rounded-3xl border border-rose-400/20 bg-[#121f34] p-6 shadow-2xl"
+      >
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-rose-400/25 bg-rose-500/15 text-rose-400">
+          <Trash2 size={22} />
+        </div>
+
+        <h3 className="mt-4 text-xl font-extrabold text-white">
+          Delete &ldquo;{event.name}&rdquo;?
+        </h3>
+        <p className="mt-2 text-sm leading-6 text-slate-400">
+          This will permanently delete the event and its associated participant
+          listings. This action cannot be undone.
+        </p>
+
+        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <button
+            type="button"
+            disabled={deleting}
+            onClick={onCancel}
+            className="rounded-xl border border-slate-700 bg-slate-800 px-5 py-2.5 text-sm font-bold text-slate-300 transition hover:bg-slate-700 disabled:opacity-50"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            disabled={deleting}
+            onClick={onConfirm}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-500 px-5 py-2.5 text-sm font-extrabold text-white transition hover:bg-rose-400 disabled:opacity-60"
+          >
+            {deleting ? (
+              <RefreshCw size={15} className="animate-spin" />
+            ) : (
+              <Trash2 size={15} />
+            )}
+            {deleting ? 'Deleting...' : 'Delete Event'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function Events() {
   const { user } = useAuth()
   const isAdmin = user?.role === 'admin'
   const navigate = useNavigate()
+  const searchInputRef = useRef(null)
 
   const [events, setEvents] = useState([])
   const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState('all')
+  const [sortBy, setSortBy] = useState('soonest')
+  const [viewMode, setViewMode] = useState('grid')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [showForm, setShowForm] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [editingEventId, setEditingEventId] = useState(null)
+  const [eventToDelete, setEventToDelete] = useState(null)
+  const [deleting, setDeleting] = useState(false)
 
   const [formData, setFormData] = useState(initialFormData)
   const [imageFile, setImageFile] = useState(null)
-  const [imagePreview, setImagePreview] = useState('')
+
+  const objectPreviewUrl = useMemo(
+    () => (imageFile ? URL.createObjectURL(imageFile) : ''),
+    [imageFile]
+  )
 
   useEffect(() => {
-    if (imageFile) {
-      const previewUrl = URL.createObjectURL(imageFile)
-      setImagePreview(previewUrl)
+    if (!objectPreviewUrl) return
+    return () => URL.revokeObjectURL(objectPreviewUrl)
+  }, [objectPreviewUrl])
 
-      return () => URL.revokeObjectURL(previewUrl)
-    }
+  const imagePreview =
+    objectPreviewUrl || (formData.image_url ? getImageUrl(formData.image_url) : '')
 
-    setImagePreview(
-      formData.image_url ? getImageUrl(formData.image_url) : ''
-    )
-  }, [imageFile, formData.image_url])
-
-  const fetchEvents = async () => {
+  const loadEvents = useCallback(async () => {
     try {
-      setLoading(true)
       setError('')
-
       const response = await api.get('/events')
 
       if (response.data.success) {
@@ -294,17 +193,43 @@ export default function Events() {
         setError(response.data.message || 'Failed to load events.')
       }
     } catch (err) {
-      setError(
-        err.response?.data?.message || 'Unable to load events.'
-      )
+      setError(err.response?.data?.message || 'Unable to load events.')
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
   useEffect(() => {
-    fetchEvents()
+    let active = true
+    const init = async () => {
+      if (active) await loadEvents()
+    }
+    init()
+    return () => {
+      active = false
+    }
+  }, [loadEvents])
+
+  useEffect(() => {
+    const handleShortcut = (e) => {
+      if (
+        e.key === '/' &&
+        document.activeElement?.tagName !== 'INPUT' &&
+        document.activeElement?.tagName !== 'TEXTAREA' &&
+        document.activeElement?.tagName !== 'SELECT'
+      ) {
+        e.preventDefault()
+        searchInputRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', handleShortcut)
+    return () => window.removeEventListener('keydown', handleShortcut)
   }, [])
+
+  const handleRetry = () => {
+    setLoading(true)
+    loadEvents()
+  }
 
   const resetForm = () => {
     setFormData(initialFormData)
@@ -314,33 +239,26 @@ export default function Events() {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target
+    setFormData((prev) => ({ ...prev, [name]: value }))
+  }
 
-    setFormData(prev => ({
-      ...prev,
-      [name]: value,
-    }))
+  const handleFieldValue = (name, value) => {
+    setFormData((prev) => ({ ...prev, [name]: value }))
   }
 
   const handleImageChange = (e) => {
     const file = e.target.files?.[0]
-
+    e.target.value = ''
     if (!file) return
 
-    const allowedTypes = [
-      'image/jpeg',
-      'image/png',
-      'image/webp',
-    ]
-
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
     if (!allowedTypes.includes(file.type)) {
-      alert('Only JPG, JPEG, PNG and WEBP images are allowed.')
-      e.target.value = ''
+      toast.error('Only JPG, JPEG, PNG and WEBP images are allowed.')
       return
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      alert('Image size cannot exceed 5 MB.')
-      e.target.value = ''
+      toast.error('Image size cannot exceed 5 MB.')
       return
     }
 
@@ -349,6 +267,23 @@ export default function Events() {
 
   const handleCreateEvent = async (e) => {
     e.preventDefault()
+
+    if (!formData.name.trim()) {
+      toast.error('Event name is required.')
+      return
+    }
+
+    if (!formData.event_date) {
+      toast.error('Please pick an event date.')
+      return
+    }
+
+    const startMins = timeToMinutes(formData.start_time)
+    const endMins = timeToMinutes(formData.end_time)
+    if (startMins !== null && endMins !== null && endMins <= startMins) {
+      toast.error('End time must be later than start time.')
+      return
+    }
 
     try {
       setSubmitting(true)
@@ -376,7 +311,7 @@ export default function Events() {
         : await api.post('/events', payload)
 
       if (response.data.success) {
-        alert(
+        toast.success(
           editingEventId
             ? 'Event updated successfully!'
             : 'Event created successfully!'
@@ -384,12 +319,10 @@ export default function Events() {
 
         resetForm()
         setShowForm(false)
-        await fetchEvents()
+        await loadEvents()
       }
     } catch (err) {
-      alert(
-        err.response?.data?.message || 'Failed to save event.'
-      )
+      toast.error(err.response?.data?.message || 'Failed to save event.')
     } finally {
       setSubmitting(false)
     }
@@ -404,340 +337,402 @@ export default function Events() {
       event_date: event.event_date
         ? String(event.event_date).split('T')[0]
         : '',
-      start_time: event.start_time
-        ? String(event.start_time).slice(0, 5)
-        : '',
-      end_time: event.end_time
-        ? String(event.end_time).slice(0, 5)
-        : '',
+      start_time: event.start_time ? String(event.start_time).slice(0, 5) : '',
+      end_time: event.end_time ? String(event.end_time).slice(0, 5) : '',
       location: event.location || '',
       description: event.description || '',
       image_url: event.image_url || '',
     })
 
     setShowForm(true)
-
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth',
-    })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const handleDeleteEvent = async (event) => {
-    const confirmed = window.confirm(
-      `Are you sure you want to delete "${event.name}"? This action cannot be undone.`
-    )
-
-    if (!confirmed) return
+  const confirmDeleteEvent = async () => {
+    if (!eventToDelete) return
 
     try {
-      const response = await api.delete(`/events/${event.id}`)
+      setDeleting(true)
+      const response = await api.delete(`/events/${eventToDelete.id}`)
 
       if (response.data.success) {
-        alert('Event deleted successfully!')
-
-        setEvents(prev =>
-          prev.filter(item => item.id !== event.id)
-        )
+        toast.success('Event deleted successfully!')
+        setEvents((prev) => prev.filter((item) => item.id !== eventToDelete.id))
+        setEventToDelete(null)
       }
     } catch (err) {
-      alert(
-        err.response?.data?.message || 'Failed to delete event.'
-      )
+      toast.error(err.response?.data?.message || 'Failed to delete event.')
+    } finally {
+      setDeleting(false)
     }
   }
 
-  const filteredEvents = events.filter(event => {
+  const stats = useMemo(() => {
+    let upcomingCount = 0
+    let thisWeekCount = 0
+    let pastCount = 0
+    let totalShops = 0
+
+    for (const ev of events) {
+      const status = getEventStatus(ev)
+      totalShops += Number(ev.participant_shop_count ?? ev.shop_count ?? 0)
+      if (status.isPast) {
+        pastCount += 1
+      } else {
+        upcomingCount += 1
+        if (
+          status.key === 'live' ||
+          status.key === 'today' ||
+          (status.diffDays !== undefined && status.diffDays <= 7)
+        ) {
+          thisWeekCount += 1
+        }
+      }
+    }
+
+    return { upcomingCount, thisWeekCount, pastCount, totalShops }
+  }, [events])
+
+  const filteredEvents = useMemo(() => {
     const searchText = search.toLowerCase().trim()
 
-    return (
-      event.name?.toLowerCase().includes(searchText) ||
-      event.location?.toLowerCase().includes(searchText) ||
-      event.description?.toLowerCase().includes(searchText)
-    )
-  })
+    const list = events.filter((event) => {
+      const matchesSearch =
+        !searchText ||
+        event.name?.toLowerCase().includes(searchText) ||
+        event.location?.toLowerCase().includes(searchText) ||
+        event.description?.toLowerCase().includes(searchText)
+
+      if (!matchesSearch) return false
+
+      const status = getEventStatus(event)
+      if (statusFilter === 'upcoming') return !status.isPast
+      if (statusFilter === 'week') {
+        return (
+          !status.isPast &&
+          (status.key === 'live' ||
+            status.key === 'today' ||
+            (status.diffDays !== undefined && status.diffDays <= 7))
+        )
+      }
+      if (statusFilter === 'past') return status.isPast
+      return true
+    })
+
+    const sorted = [...list]
+    if (sortBy === 'newest') {
+      sorted.sort((a, b) => Number(b.id) - Number(a.id))
+    } else if (sortBy === 'shops') {
+      sorted.sort(
+        (a, b) =>
+          Number(b.participant_shop_count ?? b.shop_count ?? 0) -
+          Number(a.participant_shop_count ?? a.shop_count ?? 0)
+      )
+    } else if (sortBy === 'name') {
+      sorted.sort((a, b) => (a.name || '').localeCompare(b.name || ''))
+    } else {
+      sorted.sort((a, b) => {
+        const aPast = getEventStatus(a).isPast ? 1 : 0
+        const bPast = getEventStatus(b).isPast ? 1 : 0
+        if (aPast !== bPast) return aPast - bPast
+        return String(a.event_date || '').localeCompare(
+          String(b.event_date || '')
+        )
+      })
+    }
+
+    return sorted
+  }, [events, search, statusFilter, sortBy])
+
+  const filterChips = [
+    { key: 'all', label: 'All Events', count: events.length, icon: CalendarDays },
+    {
+      key: 'upcoming',
+      label: 'Upcoming',
+      count: stats.upcomingCount,
+      icon: Sparkles,
+    },
+    { key: 'week', label: 'This Week', count: stats.thisWeekCount, icon: Clock },
+    { key: 'past', label: 'Past', count: stats.pastCount, icon: CalendarCheck },
+  ]
+
+  const hasActiveFilters =
+    search.trim() !== '' || statusFilter !== 'all' || sortBy !== 'soonest'
 
   return (
-    <div className="mx-auto max-w-7xl px-1 pb-14">
-      <section className="relative mb-10 overflow-hidden rounded-[2rem] border border-slate-700/50 bg-gradient-to-br from-slate-900 via-slate-900 to-cyan-950 px-7 py-10 shadow-2xl shadow-black/20 md:px-12 md:py-14">
-        <div className="pointer-events-none absolute -right-16 -top-20 h-72 w-72 rounded-full border-[35px] border-cyan-400/10" />
-        <div className="pointer-events-none absolute -bottom-32 right-24 h-64 w-64 rounded-full bg-teal-400/10 blur-3xl" />
-        <div className="pointer-events-none absolute -left-20 bottom-0 h-48 w-48 rounded-full bg-violet-500/10 blur-3xl" />
+    <div className="mx-auto max-w-7xl space-y-8 px-1 pb-14">
+      {/* Hero Banner */}
+      <section className="relative isolate overflow-hidden rounded-[2rem] border border-slate-700/55 bg-gradient-to-br from-[#16273f] via-[#111f34] to-[#0f2936] px-6 py-10 shadow-2xl shadow-black/25 sm:px-10 sm:py-12 lg:px-12 lg:py-14">
+        <div className="pointer-events-none absolute -right-16 -top-20 -z-10 h-72 w-72 rounded-full border-[35px] border-cyan-400/10" />
+        <div className="pointer-events-none absolute -bottom-32 right-24 -z-10 h-64 w-64 rounded-full bg-teal-400/10 blur-3xl" />
+        <div className="pointer-events-none absolute -left-20 bottom-0 -z-10 h-48 w-48 rounded-full bg-violet-500/10 blur-3xl" />
 
-        <div className="relative z-10 max-w-2xl">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-400/10 px-4 py-2 text-xs font-bold tracking-wider text-cyan-200">
-            <Sparkles size={14} />
-            CAMPUSBITE COMMUNITY
+        <div className="relative z-10 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+          <div className="max-w-2xl">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-400/10 px-4 py-1.5 text-xs font-bold tracking-wider text-cyan-200">
+              <Sparkles size={14} />
+              CAMPUSBITE COMMUNITY
+            </div>
+
+            <h1 className="text-4xl font-black leading-tight tracking-tight text-white md:text-5xl">
+              Campus Events
+              <span className="block bg-gradient-to-r from-cyan-300 via-teal-300 to-sky-300 bg-clip-text text-transparent">
+                Make memories together.
+              </span>
+            </h1>
+
+            <p className="mt-4 max-w-xl text-sm leading-7 text-slate-300 md:text-base">
+              Discover food festivals, pop-up stalls, and campus celebrations.
+              Explore participating shops and menus in one place.
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (showForm) {
+                      resetForm()
+                    }
+                    setShowForm((prev) => !prev)
+                  }}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 px-5 py-3 text-sm font-extrabold text-[#06202a] shadow-lg shadow-cyan-950/25 transition hover:-translate-y-0.5 hover:brightness-110"
+                >
+                  {showForm ? <X size={17} /> : <Plus size={17} />}
+                  {showForm ? 'Close Studio' : 'Create Event'}
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => searchInputRef.current?.focus()}
+                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#0b1424]/55 px-5 py-3 text-sm font-bold text-slate-200 backdrop-blur transition hover:border-cyan-400/40 hover:text-cyan-200"
+              >
+                <Search size={16} />
+                Explore Schedule
+              </button>
+            </div>
           </div>
 
-          <h1 className="text-4xl font-black leading-tight tracking-tight text-white md:text-5xl">
-            Campus Events
-            <span className="block bg-gradient-to-r from-cyan-300 to-teal-300 bg-clip-text text-transparent">
-              Make memories together.
-            </span>
-          </h1>
+          {!loading && !error && (
+            <div className="grid grid-cols-3 gap-3 sm:gap-4 lg:min-w-[360px]">
+              <div className="rounded-2xl border border-white/10 bg-[#0b1424]/55 p-4 backdrop-blur-md">
+                <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-400/15 text-cyan-300">
+                  <CalendarCheck size={16} />
+                </div>
+                <p className="text-2xl font-black text-white">
+                  {events.length}
+                </p>
+                <p className="mt-0.5 text-[11px] font-semibold text-slate-400">
+                  Total Events
+                </p>
+              </div>
 
-          <p className="mt-5 max-w-xl text-sm leading-relaxed text-slate-300 md:text-base">
-            Discover food festivals, competitions and exciting events happening around your campus. Find your next campus experience.
-          </p>
+              <div className="rounded-2xl border border-white/10 bg-[#0b1424]/55 p-4 backdrop-blur-md">
+                <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-teal-400/15 text-teal-300">
+                  <Clock size={16} />
+                </div>
+                <p className="text-2xl font-black text-white">
+                  {stats.upcomingCount}
+                </p>
+                <p className="mt-0.5 text-[11px] font-semibold text-slate-400">
+                  Upcoming
+                </p>
+              </div>
 
-          <div className="mt-8 flex flex-wrap gap-3">
-            <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-slate-100 backdrop-blur">
-              <CalendarCheck size={18} className="text-cyan-300" />
-              {events.length} Events
+              <div className="rounded-2xl border border-white/10 bg-[#0b1424]/55 p-4 backdrop-blur-md">
+                <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-violet-400/15 text-violet-300">
+                  <Store size={16} />
+                </div>
+                <p className="text-2xl font-black text-white">
+                  {stats.totalShops}
+                </p>
+                <p className="mt-0.5 text-[11px] font-semibold text-slate-400">
+                  Event Shops
+                </p>
+              </div>
             </div>
-            <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-slate-100 backdrop-blur">
-              <MapPin size={18} className="text-teal-300" />
-              Campus Community
+          )}
+        </div>
+      </section>
+
+      {/* Admin Create / Edit Studio */}
+      {isAdmin && showForm && (
+        <EventFormPanel
+          formData={formData}
+          editingEventId={editingEventId}
+          imagePreview={imagePreview}
+          hasNewImageFile={Boolean(imageFile)}
+          submitting={submitting}
+          onInputChange={handleInputChange}
+          onFieldValue={handleFieldValue}
+          onImageChange={handleImageChange}
+          onClearNewImage={() => setImageFile(null)}
+          onSubmit={handleCreateEvent}
+          onCancel={() => {
+            resetForm()
+            setShowForm(false)
+          }}
+        />
+      )}
+
+      {/* Discovery Toolbar */}
+      <section className="space-y-4">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-400">
+              Explore & Discover
+            </p>
+            <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-white md:text-3xl">
+              Campus Event Calendar
+            </h2>
+          </div>
+
+          {!loading && !error && (
+            <div className="inline-flex w-fit items-center gap-2 rounded-xl border border-cyan-400/20 bg-cyan-400/10 px-4 py-2">
+              <MapPin size={15} className="text-cyan-300" />
+              <span className="text-sm font-bold text-cyan-200">
+                {filteredEvents.length}{' '}
+                {filteredEvents.length === 1 ? 'Event' : 'Events'}
+              </span>
             </div>
+          )}
+        </div>
+
+        <div className="space-y-4 rounded-3xl border border-slate-700/60 bg-[#142238]/90 p-4 shadow-xl shadow-black/15 sm:p-5">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+            <div className="relative flex-1">
+              <Search
+                size={19}
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
+              />
+              <input
+                ref={searchInputRef}
+                type="text"
+                placeholder="Search events by title, venue or details... (Press /)"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full rounded-2xl border border-slate-700/80 bg-[#0d1829] py-3.5 pl-12 pr-12 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-400 focus:ring-4 focus:ring-cyan-400/10"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  aria-label="Clear search"
+                  className="absolute right-3.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-slate-800 text-slate-400 transition hover:bg-cyan-400/15 hover:text-cyan-300"
+                >
+                  <X size={15} />
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-1 items-center gap-2 rounded-2xl border border-slate-700/80 bg-[#0d1829] px-3.5 py-2.5 sm:flex-none">
+                <ArrowUpDown size={15} className="shrink-0 text-cyan-300" />
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  aria-label="Sort events"
+                  className="w-full bg-transparent text-sm font-semibold text-slate-200 outline-none sm:w-40"
+                >
+                  <option value="soonest" className="bg-[#0d1829]">
+                    Soonest First
+                  </option>
+                  <option value="newest" className="bg-[#0d1829]">
+                    Recently Added
+                  </option>
+                  <option value="shops" className="bg-[#0d1829]">
+                    Most Shops
+                  </option>
+                  <option value="name" className="bg-[#0d1829]">
+                    Name (A–Z)
+                  </option>
+                </select>
+              </div>
+
+              <div className="hidden items-center rounded-2xl border border-slate-700/80 bg-[#0d1829] p-1 sm:flex">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('grid')}
+                  aria-label="Grid view"
+                  title="Grid view"
+                  className={`flex h-9 w-9 items-center justify-center rounded-xl transition ${
+                    viewMode === 'grid'
+                      ? 'bg-cyan-400/20 text-cyan-300'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <LayoutGrid size={17} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('list')}
+                  aria-label="List view"
+                  title="List view"
+                  className={`flex h-9 w-9 items-center justify-center rounded-xl transition ${
+                    viewMode === 'list'
+                      ? 'bg-cyan-400/20 text-cyan-300'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <List size={17} />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-2">
+              {filterChips.map((chip) => {
+                const Icon = chip.icon
+                const active = statusFilter === chip.key
+                return (
+                  <button
+                    key={chip.key}
+                    type="button"
+                    onClick={() => setStatusFilter(chip.key)}
+                    className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
+                      active
+                        ? 'border-cyan-400/40 bg-cyan-400/15 text-cyan-200 shadow-sm'
+                        : 'border-white/[0.08] bg-[#0d1829]/70 text-slate-400 hover:border-slate-600 hover:text-slate-200'
+                    }`}
+                  >
+                    <Icon size={13} />
+                    {chip.label}
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] ${
+                        active
+                          ? 'bg-cyan-400/20 text-cyan-200'
+                          : 'bg-white/[0.06] text-slate-400'
+                      }`}
+                    >
+                      {chip.count}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('')
+                  setStatusFilter('all')
+                  setSortBy('soonest')
+                }}
+                className="text-xs font-bold text-cyan-300 hover:underline"
+              >
+                Reset filters
+              </button>
+            )}
           </div>
         </div>
       </section>
 
-      {isAdmin && (
-        <div className="mb-6 flex justify-end">
-          <button
-            onClick={() => {
-              if (showForm) {
-                resetForm()
-              }
-              setShowForm(!showForm)
-            }}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 px-5 py-3.5 font-bold text-slate-950 shadow-lg shadow-cyan-950/20 transition hover:from-cyan-400 hover:to-teal-400"
-          >
-            {showForm ? <X size={18} /> : <Plus size={18} />}
-            {showForm ? 'Close Form' : 'Create Event'}
-          </button>
-        </div>
-      )}
-
-      {isAdmin && showForm && (
-        <form
-          onSubmit={handleCreateEvent}
-          className="mb-10 rounded-3xl border border-slate-800 bg-slate-900/90 p-6 shadow-2xl shadow-black/20 md:p-8"
-        >
-          <div className="mb-7 flex items-start justify-between gap-4">
-            <div>
-              <p className="mb-2 text-xs font-bold uppercase tracking-widest text-cyan-400">
-                Event Management
-              </p>
-              <h2 className="text-2xl font-extrabold text-white">
-                {editingEventId ? 'Edit Event' : 'Create New Event'}
-              </h2>
-              <p className="mt-2 text-sm text-slate-400">
-                {editingEventId
-                  ? 'Update the event information below.'
-                  : 'Share an exciting new event with your campus community.'}
-              </p>
-            </div>
-
-            <span className="hidden h-12 w-12 items-center justify-center rounded-2xl border border-cyan-400/10 bg-cyan-400/10 sm:flex">
-              <CalendarDays size={23} className="text-cyan-400" />
-            </span>
-          </div>
-
-          <div className="grid gap-5 md:grid-cols-2">
-            <div>
-              <label className="mb-2 block text-sm font-bold text-slate-300">
-                Event Name *
-              </label>
-              <input
-                type="text"
-                name="name"
-                value={formData.name}
-                onChange={handleInputChange}
-                maxLength={150}
-                required
-                placeholder="Enter event name"
-                className={inputClass}
-              />
-            </div>
-
-            <div>
-              <label className="mb-2 block text-sm font-bold text-slate-300">
-                Event Date *
-              </label>
-              <input
-                type="date"
-                name="event_date"
-                value={formData.event_date}
-                onChange={handleInputChange}
-                required
-                className={inputClass}
-              />
-            </div>
-
-            <div>
-              <label className="mb-2 block text-sm font-bold text-slate-300">
-                Start Time
-              </label>
-              <input
-                type="time"
-                name="start_time"
-                value={formData.start_time}
-                onChange={handleInputChange}
-                className={inputClass}
-              />
-            </div>
-
-            <div>
-              <label className="mb-2 block text-sm font-bold text-slate-300">
-                End Time
-              </label>
-              <input
-                type="time"
-                name="end_time"
-                value={formData.end_time}
-                onChange={handleInputChange}
-                min={formData.start_time || undefined}
-                className={inputClass}
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <label className="mb-2 block text-sm font-bold text-slate-300">
-                Location
-              </label>
-              <input
-                type="text"
-                name="location"
-                value={formData.location}
-                onChange={handleInputChange}
-                maxLength={255}
-                placeholder="Enter event location"
-                className={inputClass}
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <label className="mb-2 block text-sm font-bold text-slate-300">
-                Description
-              </label>
-              <textarea
-                name="description"
-                value={formData.description}
-                onChange={handleInputChange}
-                rows={4}
-                placeholder="Describe the event and what participants can expect..."
-                className={`${inputClass} resize-y`}
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <label className="mb-2 block text-sm font-bold text-slate-300">
-                Event Image
-              </label>
-
-              <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-slate-700 bg-slate-950/50 px-5 py-8 text-center transition hover:border-cyan-400/60 hover:bg-cyan-400/5">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-cyan-400/10 bg-cyan-400/10">
-                  <Upload size={22} className="text-cyan-400" />
-                </span>
-                <span>
-                  <span className="block text-sm font-bold text-slate-200">
-                    Click to upload event image
-                  </span>
-                  <span className="mt-1 block text-xs text-slate-500">
-                    JPG, JPEG, PNG or WEBP · Maximum 5 MB
-                  </span>
-                </span>
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={handleImageChange}
-                  className="hidden"
-                />
-              </label>
-
-              {imagePreview && (
-                <div className="relative mt-4 max-w-lg overflow-hidden rounded-2xl border border-slate-700">
-                  <img
-                    src={imagePreview}
-                    alt="Event preview"
-                    className="h-56 w-full object-cover"
-                  />
-                  <span className="absolute left-3 top-3 rounded-full border border-white/10 bg-slate-950/85 px-3 py-1.5 text-xs font-bold text-slate-200 shadow backdrop-blur">
-                    Image Preview
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="mt-8 flex flex-wrap gap-3 border-t border-slate-800 pt-6">
-            <button
-              type="submit"
-              disabled={submitting}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 px-7 py-3.5 font-bold text-slate-950 shadow-lg shadow-cyan-950/20 transition hover:from-cyan-400 hover:to-teal-400 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {submitting ? (
-                <RefreshCw size={17} className="animate-spin" />
-              ) : (
-                <CalendarCheck size={17} />
-              )}
-              {submitting
-                ? 'Saving...'
-                : editingEventId
-                  ? 'Update Event'
-                  : 'Create Event'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                resetForm()
-                setShowForm(false)
-              }}
-              className="rounded-xl border border-slate-700 bg-slate-800 px-6 py-3.5 font-bold text-slate-300 transition hover:bg-slate-700"
-            >
-              Cancel
-            </button>
-          </div>
-        </form>
-      )}
-
-      <div className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">
-        <SectionHeading
-          eyebrow="Explore & Discover"
-          title="Upcoming Events"
-          description="Find something exciting happening in your campus community."
-        />
-
-        <div className="relative mb-7 w-full md:w-80">
-          <Search
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
-            size={19}
-          />
-          <input
-            type="text"
-            placeholder="Search events..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="w-full rounded-xl border border-slate-700 bg-slate-900/80 py-3.5 pl-11 pr-4 text-sm text-white outline-none shadow-sm transition placeholder:text-slate-500 focus:border-cyan-400 focus:ring-4 focus:ring-cyan-400/10"
-          />
-        </div>
-      </div>
-
-      <div className="mb-6 flex items-center justify-between">
-        <p className="text-sm text-slate-400">
-          Showing{' '}
-          <span className="font-bold text-white">
-            {filteredEvents.length}
-          </span>{' '}
-          events
-        </p>
-
-        {search && (
-          <button
-            onClick={() => setSearch('')}
-            className="text-sm font-bold text-cyan-400 transition hover:text-cyan-300"
-          >
-            Clear search
-          </button>
-        )}
-      </div>
-
+      {/* Event Grid / List */}
       {loading ? (
-        <EventSkeleton />
+        <EventSkeleton viewMode={viewMode} />
       ) : error ? (
         <div className="rounded-3xl border border-rose-500/20 bg-slate-900 px-6 py-16 text-center shadow-sm">
           <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-rose-400/10 bg-rose-400/10">
@@ -748,7 +743,8 @@ export default function Events() {
           </h3>
           <p className="mt-2 text-sm text-slate-400">{error}</p>
           <button
-            onClick={fetchEvents}
+            type="button"
+            onClick={handleRetry}
             className="mt-6 inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-5 py-3 text-sm font-bold text-slate-950 transition hover:bg-cyan-400"
           >
             <RefreshCw size={16} />
@@ -756,45 +752,67 @@ export default function Events() {
           </button>
         </div>
       ) : filteredEvents.length > 0 ? (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredEvents.map(event => (
+        <div
+          className={
+            viewMode === 'list'
+              ? 'space-y-5'
+              : 'grid gap-6 sm:grid-cols-2 lg:grid-cols-3'
+          }
+        >
+          {filteredEvents.map((event) => (
             <EventCard
               key={event.id}
               event={event}
+              viewMode={viewMode}
               isAdmin={isAdmin}
               onEdit={handleEditEvent}
-              onDelete={handleDeleteEvent}
-              onView={event => navigate(`/events/${event.id}`)}
+              onDelete={(ev) => setEventToDelete(ev)}
+              onView={(ev) => navigate(`/events/${ev.id}`)}
             />
           ))}
         </div>
       ) : (
-        <div className="rounded-3xl border border-slate-800 bg-slate-900/80 px-6 py-20 text-center shadow-sm">
-          <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-cyan-400/10 bg-cyan-400/10">
-            {search ? (
-              <Search size={29} className="text-cyan-400" />
-            ) : (
+        <div className="rounded-3xl border border-dashed border-slate-700 bg-slate-900/70 px-6 py-20 text-center shadow-sm">
+          <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-cyan-400/15 bg-cyan-400/10">
+            {events.length === 0 ? (
               <ImageIcon size={29} className="text-cyan-400" />
+            ) : (
+              <SlidersHorizontal size={29} className="text-cyan-400" />
             )}
           </span>
           <h3 className="text-xl font-extrabold text-white">
-            {search ? 'No matching events' : 'No events available yet'}
+            {events.length === 0
+              ? 'No events available yet'
+              : 'No events match your filters'}
           </h3>
           <p className="mx-auto mt-2 max-w-sm text-sm text-slate-400">
-            {search
-              ? 'Try searching with another event name, location or keyword.'
-              : 'There are no events to show right now. Check back later for exciting campus activities.'}
+            {events.length === 0
+              ? 'There are no events to show right now. Check back later for exciting campus activities.'
+              : 'Try adjusting your search keywords or switching date filters.'}
           </p>
-          {search && (
+          {hasActiveFilters && (
             <button
-              onClick={() => setSearch('')}
-              className="mt-6 text-sm font-bold text-cyan-400 transition hover:text-cyan-300"
+              type="button"
+              onClick={() => {
+                setSearch('')
+                setStatusFilter('all')
+                setSortBy('soonest')
+              }}
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 px-5 py-2.5 text-sm font-bold text-[#06202a] transition hover:brightness-110"
             >
-              Clear search
+              <X size={15} />
+              Reset Filters
             </button>
           )}
         </div>
       )}
+
+      <DeleteEventModal
+        event={eventToDelete}
+        deleting={deleting}
+        onConfirm={confirmDeleteEvent}
+        onCancel={() => setEventToDelete(null)}
+      />
     </div>
   )
 }
