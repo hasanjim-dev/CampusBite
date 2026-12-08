@@ -1,6 +1,6 @@
 ﻿
-import { useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
   Menu,
   X,
@@ -12,6 +12,7 @@ import {
   CalendarDays,
   MessageSquareWarning,
   Bell,
+  BellRing,
   UserRound,
   LayoutDashboard,
   Settings,
@@ -23,6 +24,7 @@ import {
   Compass,
   ChevronRight,
 } from 'lucide-react'
+import api from '../../api/axios'
 import { useAuth } from '../../context/AuthContext'
 import { getImageUrl } from '../../utils/imageUrl'
 
@@ -35,7 +37,7 @@ const publicLinks = [
 const roleLinks = {
   student: [
     { to: '/complaints', label: 'Complaints', icon: MessageSquareWarning },
-    { to: '/notifications', label: 'Notifications', icon: Bell },
+    { to: '/notifications', label: 'Notifications', icon: BellRing, showBadge: true },
     { to: '/favorites', label: 'My Favorites', icon: Heart },
     { to: '/profile', label: 'My Profile', icon: UserRound },
   ],
@@ -43,6 +45,7 @@ const roleLinks = {
     { to: '/owner', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/owner/shop', label: 'Manage Shop', icon: Store },
     { to: '/owner/menu', label: 'Manage Menu', icon: Settings },
+    { to: '/owner/notifications', label: 'Notifications', icon: BellRing, showBadge: true },
     { to: '/owner/complaints', label: 'Complaints', icon: MessageSquareWarning },
   ],
   admin: [
@@ -56,8 +59,39 @@ const roleLinks = {
 export default function Navbar() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
 
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [unreadCount, setUnreadCount] = useState(0)
+
+  useEffect(() => {
+    if (!user) {
+      return undefined
+    }
+
+    let active = true
+
+    api
+      .get('/notifications/unread-count')
+      .then((res) => {
+        if (!active) return
+        setUnreadCount(Number(res.data?.data?.unread_count || 0))
+      })
+      .catch(() => {})
+
+    const handleSync = (event) => {
+      if (typeof event.detail?.unreadCount === 'number') {
+        setUnreadCount(event.detail.unreadCount)
+      }
+    }
+
+    window.addEventListener('notifications:updated', handleSync)
+
+    return () => {
+      active = false
+      window.removeEventListener('notifications:updated', handleSync)
+    }
+  }, [user, location.pathname])
 
   const generalLinks = [
     ...(user
@@ -118,6 +152,12 @@ export default function Navbar() {
         />
 
         <span className="min-w-0 flex-1">{link.label}</span>
+
+        {link.showBadge && unreadCount > 0 && (
+          <span className="rounded-full bg-teal-400/20 px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-teal-300">
+            {unreadCount > 99 ? '99+' : unreadCount}
+          </span>
+        )}
 
         <ChevronRight
           size={14}
@@ -277,15 +317,33 @@ export default function Navbar() {
           </span>
         </Link>
 
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700 bg-slate-800 text-slate-200 transition hover:border-teal-400/40 hover:text-teal-300"
-          aria-label="Toggle navigation menu"
-          aria-expanded={mobileOpen}
-        >
-          {mobileOpen ? <X size={21} /> : <Menu size={21} />}
-        </button>
+        <div className="flex items-center gap-2">
+          {(user?.role === 'student' || user?.role === 'shop_owner') && (
+            <Link
+              to={user.role === 'shop_owner' ? '/owner/notifications' : '/notifications'}
+              onClick={closeMenu}
+              aria-label="Notifications"
+              className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700 bg-slate-800 text-slate-200 transition hover:border-teal-400/40 hover:text-teal-300"
+            >
+              <BellRing size={19} />
+              {unreadCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-teal-400 px-1 text-[10px] font-black text-[#052424]">
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              )}
+            </Link>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700 bg-slate-800 text-slate-200 transition hover:border-teal-400/40 hover:text-teal-300"
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? <X size={21} /> : <Menu size={21} />}
+          </button>
+        </div>
       </header>
 
       {mobileOpen && (
