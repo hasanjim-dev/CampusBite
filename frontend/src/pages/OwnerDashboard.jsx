@@ -20,6 +20,7 @@ import {
   Sparkles,
   RefreshCw,
   ChevronRight,
+  BellRing,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 
@@ -110,8 +111,6 @@ function DashboardSkeleton() {
 }
 
 const panelClass = 'overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111d30] shadow-xl shadow-black/10'
-const mutedText = 'text-slate-400'
-const headingText = 'text-white'
 
 export default function OwnerDashboard() {
   const navigate = useNavigate()
@@ -120,6 +119,7 @@ export default function OwnerDashboard() {
   const [reviews, setReviews] = useState([])
   const [foodItems, setFoodItems] = useState([])
   const [totalReviews, setTotalReviews] = useState(0)
+  const [unreadNotifications, setUnreadNotifications] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [likedReviews, setLikedReviews] = useState({})
@@ -151,7 +151,7 @@ export default function OwnerDashboard() {
 
         setShop(currentShop)
 
-        const [reviewResponse, foodResponse] = await Promise.all([
+        const [reviewResponse, foodResponse, unreadResponse] = await Promise.all([
           api.get('/reviews', {
             params: {
               shop_id: currentShop.id,
@@ -166,7 +166,12 @@ export default function OwnerDashboard() {
               limit: 100,
             },
           }),
+          api.get('/notifications/unread-count').catch(() => null),
         ])
+
+        setUnreadNotifications(
+          Number(unreadResponse?.data?.data?.unread_count || 0)
+        )
 
         const loadedReviews = reviewResponse.data.reviews || []
         const loadedFoodItems = foodResponse.data.foodItems || []
@@ -468,7 +473,22 @@ export default function OwnerDashboard() {
           </div>
 
           {shop && (
-            <div className="flex w-fit items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.08] p-3 pr-5 shadow-lg backdrop-blur-md">
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => navigate('/owner/notifications')}
+                className="inline-flex items-center gap-2.5 rounded-2xl border border-white/15 bg-white/[0.08] px-4 py-3 text-sm font-bold text-white shadow-lg backdrop-blur-md transition hover:border-cyan-300/35 hover:bg-white/[0.14]"
+              >
+                <BellRing size={17} className="text-cyan-300" />
+                <span>Notifications</span>
+                {unreadNotifications > 0 && (
+                  <span className="rounded-full bg-cyan-400 px-2 py-0.5 text-xs font-black text-[#052424]">
+                    {unreadNotifications > 99 ? '99+' : unreadNotifications}
+                  </span>
+                )}
+              </button>
+
+              <div className="flex w-fit items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.08] p-3 pr-5 shadow-lg backdrop-blur-md">
               <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-[#10263b] text-lg font-black text-cyan-300">
                 {shop.logo_url ? (
                   <img
@@ -488,6 +508,7 @@ export default function OwnerDashboard() {
                 <p className="mt-1 max-w-40 truncate font-bold text-white">
                   {shop.name}
                 </p>
+              </div>
               </div>
             </div>
           )}

@@ -122,6 +122,7 @@ export default function App() {
             <Route path="/owner" element={<OwnerDashboard />} />
             <Route path="/owner/shop" element={<ManageShop />} />
             <Route path="/owner/menu" element={<ManageMenu />} />
+            <Route path="/owner/notifications" element={<Notifications />} />
             <Route
   path="/owner/complaints"
   element={<Complaints showActions={false} />}
