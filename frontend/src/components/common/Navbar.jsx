@@ -59,13 +59,21 @@ export default function Navbar() {
 
   const [mobileOpen, setMobileOpen] = useState(false)
 
-  const links = [
+  const generalLinks = [
     ...(user
       ? [{ to: '/announcements', label: 'Announcements', icon: Bell }]
       : []),
     ...publicLinks,
-    ...(roleLinks[user?.role] || []),
   ]
+
+  const currentRoleLinks = roleLinks[user?.role] || []
+
+  const roleSectionTitle =
+    user?.role === 'admin'
+      ? 'Admin Panel'
+      : user?.role === 'shop_owner'
+        ? 'Shop Panel'
+        : 'Student Menu'
 
   const closeMenu = () => {
     setMobileOpen(false)
@@ -88,7 +96,38 @@ export default function Navbar() {
         : 'border-transparent text-slate-400 hover:border-slate-700/70 hover:bg-slate-800/70 hover:text-slate-100'
     }`
 
-  const SidebarContent = () => (
+  const renderNavLink = (link) => {
+    const Icon = link.icon
+
+    return (
+      <NavLink
+        key={link.to}
+        to={link.to}
+        end={
+          link.to === '/' ||
+          link.to === '/owner' ||
+          link.to === '/admin'
+        }
+        onClick={closeMenu}
+        className={navLinkClass}
+      >
+        <Icon
+          size={18}
+          strokeWidth={2}
+          className="shrink-0 transition-transform duration-200 group-hover:scale-110"
+        />
+
+        <span className="min-w-0 flex-1">{link.label}</span>
+
+        <ChevronRight
+          size={14}
+          className="shrink-0 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-60"
+        />
+      </NavLink>
+    )
+  }
+
+  const sidebarContent = (
     <>
       <Link
         to="/"
@@ -119,57 +158,44 @@ export default function Navbar() {
 
       <div className="mb-3 shrink-0 px-3">
         <p className="text-[10px] font-bold uppercase tracking-[1.8px] text-slate-600">
-          Main Menu
+          {currentRoleLinks.length > 0 ? 'Campus Feed' : 'Main Menu'}
         </p>
       </div>
 
       <nav className="flex shrink-0 flex-col gap-1.5">
-        {links.map((link) => {
-          const Icon = link.icon
-
-          return (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              end={
-                link.to === '/' ||
-                link.to === '/owner' ||
-                link.to === '/admin'
-              }
-              onClick={closeMenu}
-              className={navLinkClass}
-            >
-              <Icon
-                size={18}
-                strokeWidth={2}
-                className="shrink-0 transition-transform duration-200 group-hover:scale-110"
-              />
-
-              <span className="min-w-0 flex-1">{link.label}</span>
-
-              <ChevronRight
-                size={14}
-                className="shrink-0 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-60"
-              />
-            </NavLink>
-          )
-        })}
+        {generalLinks.map(renderNavLink)}
       </nav>
 
-      <div className="mt-auto shrink-0 pt-6">
-        <div className="mb-4 overflow-hidden rounded-2xl border border-teal-400/10 bg-gradient-to-br from-[#153346] to-[#14243a] p-3.5">
-          <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl border border-teal-400/20 bg-teal-400/10 text-teal-300">
-            <Compass size={18} />
+      {currentRoleLinks.length > 0 && (
+        <>
+          <div className="mb-3 mt-6 shrink-0 border-t border-slate-800/80 px-3 pt-5">
+            <p className="text-[10px] font-bold uppercase tracking-[1.8px] text-slate-500">
+              {roleSectionTitle}
+            </p>
           </div>
 
-          <p className="text-xs font-bold text-slate-200">
-            Explore CampusBite
-          </p>
+          <nav className="flex shrink-0 flex-col gap-1.5">
+            {currentRoleLinks.map(renderNavLink)}
+          </nav>
+        </>
+      )}
 
-          <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
-            Discover your campus food community.
-          </p>
-        </div>
+      <div className="mt-auto shrink-0 pt-6">
+        {user?.role !== 'admin' && (
+          <div className="mb-4 overflow-hidden rounded-2xl border border-teal-400/10 bg-gradient-to-br from-[#153346] to-[#14243a] p-3.5">
+            <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl border border-teal-400/20 bg-teal-400/10 text-teal-300">
+              <Compass size={18} />
+            </div>
+
+            <p className="text-xs font-bold text-slate-200">
+              Explore CampusBite
+            </p>
+
+            <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
+              Discover your campus food community.
+            </p>
+          </div>
+        )}
 
         {user ? (
           <div className="space-y-3">
@@ -237,7 +263,7 @@ export default function Navbar() {
   return (
     <>
       <aside className="fixed inset-y-0 left-0 z-40 hidden h-screen w-[270px] flex-col overflow-x-hidden overflow-y-auto overscroll-contain border-r border-slate-700/60 bg-[#0b1423]/95 px-4 py-5 shadow-[8px_0_30px_rgba(0,0,0,0.18)] backdrop-blur-2xl lg:flex">
-        <SidebarContent />
+        {sidebarContent}
       </aside>
 
       <header className="sticky top-0 z-40 flex h-[68px] items-center justify-between border-b border-slate-700/60 bg-[#0b1423]/95 px-4 shadow-lg backdrop-blur-2xl lg:hidden">
@@ -291,7 +317,7 @@ export default function Navbar() {
           </button>
         </div>
 
-        <SidebarContent />
+        {sidebarContent}
       </aside>
     </>
   )
